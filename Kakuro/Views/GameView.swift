@@ -20,6 +20,8 @@ struct GameView: View {
     @State private var showHints = false
     @State private var showNoAds = false
     @State private var offerNoAds = false
+    /// Otto cheers for a moment when a guest is served.
+    @State private var cheering = false
 
     private let demoSolved: Bool
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -54,10 +56,13 @@ struct GameView: View {
                 VStack(spacing: 10) {
                     topBar
                     ottoRow
-                    BoardView(board: board, selected: selected, showMistakes: progress.state.showMistakes) { cell in
-                        selected = cell
-                        hintMessage = nil
-                    }
+                    BoardView(board: board, selected: selected, showMistakes: progress.state.showMistakes,
+                              onTap: { cell in
+                                  if selected != cell { Feedback.selected() }
+                                  selected = cell
+                                  hintMessage = nil
+                              },
+                              onHold: autoNotes)
                     .padding(.horizontal, 12)
                     .padding(.top, 14)
                     .padding(.bottom, 12)
@@ -126,7 +131,7 @@ struct GameView: View {
     /// Otto and what he has to say: a hint, or what the guests of the selected plate still want.
     private var ottoRow: some View {
         HStack(alignment: .bottom, spacing: 6) {
-            OttoView(mood: selected == nil && hintMessage == nil ? .smile : .think)
+            OttoView(mood: cheering ? .cheer : (selected == nil && hintMessage == nil ? .smile : .think))
                 .frame(width: 62)
             VStack(alignment: .leading, spacing: 3) {
                 if let hintMessage {
@@ -138,6 +143,11 @@ struct GameView: View {
                     ForEach(board.puzzle.runs(through: selected), id: \.self) { run in
                         runLine(run)
                     }
+                } else if notesMode {
+                    Text("Notes on. Hold a plate to note every digit that still fits.")
+                        .font(Theme.body(15, weight: .semibold))
+                        .foregroundStyle(Theme.dark)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text("Tap a plate. Every guest wants an exact total, and never the same dish twice.")
                         .font(Theme.body(15, weight: .semibold))
@@ -261,6 +271,7 @@ struct GameView: View {
             }
             Button {
                 notesMode.toggle()
+                hintMessage = notesMode ? String(localized: "Notes on. Hold a plate to note every digit that still fits.") : nil
             } label: {
                 Image(systemName: "pencil")
                     .font(.system(size: 20, weight: .bold))
@@ -355,6 +366,7 @@ struct GameView: View {
     // MARK: - Actions
 
     private func start() {
+        coach()
         Ads.shared.gameOnScreen = true
         Ads.shared.levelOpened(levelNumber, noAds: store.noAds)
         if board.isEmpty && seconds == 0 {
@@ -378,15 +390,64 @@ struct GameView: View {
     }
 
     private func enter(_ digit: Int) {
-        guard let selected, !solved else { return }
+        guard let cell = selected, !solved, board.isEditable(cell) else { return }
         hintMessage = nil
         if notesMode {
-            board.toggleNote(digit, at: selected)
-        } else {
-            board.place(digit, at: selected)
-            if board.isWrong(selected) { slips += 1 }
+            board.toggleNote(digit, at: cell)
+            Feedback.placed()
+            changed()
+            return
         }
+        let clashesBefore = board.conflicts()
+        board.place(digit, at: cell)
+        let placed = board.values[cell] != 0
+        if placed, board.isWrong(cell) { slips += 1 }
         changed()
+        guard placed, !solved else { return }
+        if board.conflicts().subtracting(clashesBefore).isEmpty == false {
+            Feedback.clash()
+        } else if board.completedRun(at: cell) != nil {
+            Feedback.guestFull()
+            cheer()
+        } else {
+            Feedback.placed()
+        }
+        if progress.state.autoAdvance, let next = board.nextEmpty(after: cell) {
+            selected = next
+        }
+    }
+
+    /// Warm-up lunches only, on an untouched board: select a plate whose two clues leave one
+    /// digit and say why. Costs no hint; it teaches the one move the whole game rests on.
+    private func coach() {
+        guard case .level(let number) = mode, number <= 3, board.isEmpty,
+              let hint = board.hint(), hint.kind == .crossing else { return }
+        selected = hint.cell
+        let parts = board.puzzle.runs(through: hint.cell).map { run in
+            run.across
+                ? String(localized: "Across, \(run.cells.count) plates make \(run.sum).")
+                : String(localized: "Down, \(run.cells.count) plates make \(run.sum).")
+        }
+        hintMessage = String(localized: "Start here.") + " " + parts.joined(separator: " ") + " "
+            + String(localized: "Which digit fits both?")
+    }
+
+    private func autoNotes(_ cell: Int) {
+        guard !solved else { return }
+        selected = cell
+        hintMessage = nil
+        if board.fillNotes(at: cell) {
+            Feedback.notes()
+            changed()
+        }
+    }
+
+    private func cheer() {
+        cheering = true
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            cheering = false
+        }
     }
 
     private func changed() {
@@ -447,6 +508,7 @@ struct GameView: View {
             NoAdsOffer.markOffered()
         }
         selected = nil
+        Feedback.solved()
         withAnimation(.easeOut(duration: 0.25)) { solved = true }
     }
 

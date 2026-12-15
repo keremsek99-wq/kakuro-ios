@@ -113,6 +113,23 @@ S = {
                                       es="Cuadrícula de kakuro, %1$lld por %2$lld", ja="カックロ盤 %1$lld × %2$lld", ko="카쿠로 판 %1$lld × %2$lld"),
     "Otto the otter": dict(tr="Su samuru Otto", de="Otto, der Otter", fr="Otto la loutre", es="Otto la nutria", ja="カワウソのオットー", ko="수달 오토"),
 
+    "Start here.": dict(tr="Buradan başla.", de="Fang hier an.", fr="Commencez ici.", es="Empieza aquí.", ja="ここから始めよう。", ko="여기서 시작해요."),
+    "Which digit fits both?": dict(tr="İkisine de hangi rakam uyar?", de="Welche Ziffer passt zu beiden?", fr="Quel chiffre convient aux deux ?",
+                                   es="¿Qué dígito sirve para ambos?", ja="両方に合う数字はどれ？", ko="둘 다 맞는 숫자는 뭘까요?"),
+    "Notes on. Hold a plate to note every digit that still fits.": dict(
+        tr="Notlar açık. Uyan bütün rakamları not almak için bir tabağa basılı tut.",
+        de="Notizen an. Halte einen Teller gedrückt, um jede passende Ziffer zu notieren.",
+        fr="Notes activées. Maintenez une assiette pour noter chaque chiffre qui convient.",
+        es="Notas activadas. Mantén pulsado un plato para anotar cada dígito que encaja.",
+        ja="メモ オン。お皿を長押しすると、入る数字をぜんぶメモします。",
+        ko="메모 켜짐. 접시를 길게 누르면 들어갈 수 있는 숫자를 모두 적어요."),
+    "Hold a plate to note every digit that still fits.": dict(
+        tr="Bir tabağa basılı tut, hâlâ uyan bütün rakamlar not alınsın.", de="Halte einen Teller gedrückt, um jede noch passende Ziffer zu notieren.",
+        fr="Maintenez une assiette pour noter chaque chiffre qui convient encore.", es="Mantén pulsado un plato para anotar cada dígito que aún encaja.",
+        ja="お皿を長押しすると、まだ入る数字をぜんぶメモします。", ko="접시를 길게 누르면 아직 들어갈 수 있는 숫자를 모두 적어요."),
+    "Jump to the next plate": dict(tr="Sonraki tabağa geç", de="Zum nächsten Teller springen", fr="Passer à l'assiette suivante",
+                                   es="Saltar al siguiente plato", ja="次のお皿へ移動", ko="다음 접시로 이동"),
+
     # Hint shop
     "Hints": dict(tr="İpuçları", de="Tipps", fr="Indices", es="Pistas", ja="ヒント", ko="힌트"),
     "You have %lld hints.": dict(tr="%lld ipucun var.", de=("Du hast %lld Tipp.", "Du hast %lld Tipps."), fr=("Vous avez %lld indice.", "Vous avez %lld indices."),

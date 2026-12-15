@@ -1485,6 +1485,46 @@
         }
       }
     },
+    "Hold a plate to note every digit that still fits.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir tabağa basılı tut, hâlâ uyan bütün rakamlar not alınsın."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte einen Teller gedrückt, um jede noch passende Ziffer zu notieren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenez une assiette pour noter chaque chiffre qui convient encore."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén pulsado un plato para anotar cada dígito que aún encaja."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お皿を長押しすると、まだ入る数字をぜんぶメモします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "접시를 길게 누르면 아직 들어갈 수 있는 숫자를 모두 적어요."
+          }
+        }
+      }
+    },
     "How to play": {
       "localizations": {
         "tr": {
@@ -1521,6 +1561,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "플레이 방법"
+          }
+        }
+      }
+    },
+    "Jump to the next plate": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki tabağa geç"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum nächsten Teller springen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passer à l'assiette suivante"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltar al siguiente plato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のお皿へ移動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 접시로 이동"
           }
         }
       }
@@ -2165,6 +2245,46 @@
         }
       }
     },
+    "Notes on. Hold a plate to note every digit that still fits.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notlar açık. Uyan bütün rakamları not almak için bir tabağa basılı tut."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notizen an. Halte einen Teller gedrückt, um jede passende Ziffer zu notieren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes activées. Maintenez une assiette pour noter chaque chiffre qui convient."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notas activadas. Mantén pulsado un plato para anotar cada dígito que encaja."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモ オン。お皿を長押しすると、入る数字をぜんぶメモします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메모 켜짐. 접시를 길게 누르면 들어갈 수 있는 숫자를 모두 적어요."
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "tr": {
@@ -2641,6 +2761,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "틀린 숫자를 빨간색으로 표시"
+          }
+        }
+      }
+    },
+    "Start here.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buradan başla."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fang hier an."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencez ici."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza aquí."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここから始めよう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서 시작해요."
           }
         }
       }
@@ -3201,6 +3361,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "광고 보기"
+          }
+        }
+      }
+    },
+    "Which digit fits both?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İkisine de hangi rakam uyar?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welche Ziffer passt zu beiden?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel chiffre convient aux deux ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué dígito sirve para ambos?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "両方に合う数字はどれ？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "둘 다 맞는 숫자는 뭘까요?"
           }
         }
       }

@@ -119,6 +119,17 @@ jobs:
           shot 14-level-tr 6 -seedState sample -screen level -level 37 -demoSelect YES -AppleLanguages "(tr)" -AppleLocale tr_TR
           shot 15-home-ja 6 -seedState sample -screen home -AppleLanguages "(ja)" -AppleLocale ja_JP
           shot 16-solved-de 6 -seedState sample -screen solved -level 37 -AppleLanguages "(de)" -AppleLocale de_DE
+          # The smallest supported screen: does the keypad still fit under the board?
+          SE=$(xcrun simctl list devices available | grep -m1 -E "iPhone SE|iPhone 16e" | grep -oE "[0-9A-F-]{36}" || true)
+          if [ -n "$SE" ]; then
+            UDID_MAIN=$UDID; UDID=$SE
+            xcrun simctl boot "$UDID" || true
+            xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Kakuro.app
+            shot 17-small-home 8 -seedState sample -screen home
+            shot 18-small-level 6 -seedState sample -screen level -level 121 -demoSelect YES
+            UDID=$UDID_MAIN
+          fi
 
       - name: Publish screenshots to ci-screenshots branch
         if: success()

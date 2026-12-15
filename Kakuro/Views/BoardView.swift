@@ -6,6 +6,11 @@ struct BoardView: View {
     let selected: Int?
     let showMistakes: Bool
     let onTap: (Int) -> Void
+    /// Holding a plate notes every digit that fits.
+    var onHold: (Int) -> Void = { _ in }
+
+    @State private var pressCell: Int?
+    @State private var held = false
 
     /// Gaps and the tile's bottom edge, as fractions of a tile's side.
     private static let gapX: CGFloat = 0.10
@@ -39,18 +44,38 @@ struct BoardView: View {
             }
             .frame(width: side * unitsWide, height: side * unitsTall)
             .contentShape(Rectangle())
-            .gesture(SpatialTapGesture().onEnded { value in
-                let col = Int(value.location.x / stepX)
-                let row = Int(value.location.y / stepY)
-                guard row >= 0, row < puzzle.rows, col >= 0, col < puzzle.cols else { return }
-                let cell = row * puzzle.cols + col
-                if puzzle.white[cell] { onTap(cell) }
-            })
+            .gesture(DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    guard pressCell == nil, !held else { return }
+                    guard let cell = cell(at: value.startLocation, stepX: stepX, stepY: stepY) else { return }
+                    pressCell = cell
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 450_000_000)
+                        guard pressCell == cell, !held else { return }
+                        held = true
+                        onHold(cell)
+                    }
+                }
+                .onEnded { value in
+                    defer { pressCell = nil; held = false }
+                    guard !held, let start = pressCell else { return }
+                    // A drag that ends on another plate is not a tap.
+                    if cell(at: value.location, stepX: stepX, stepY: stepY) == start { onTap(start) }
+                })
             .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
         }
         .aspectRatio(unitsWide / unitsTall, contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel(Text("Kakuro grid, \(puzzle.rows - 1) by \(puzzle.cols - 1)"))
+    }
+
+    private func cell(at point: CGPoint, stepX: CGFloat, stepY: CGFloat) -> Int? {
+        let puzzle = board.puzzle
+        let col = Int(point.x / stepX)
+        let row = Int(point.y / stepY)
+        guard point.x >= 0, point.y >= 0, row < puzzle.rows, col < puzzle.cols else { return nil }
+        let cell = row * puzzle.cols + col
+        return puzzle.white[cell] ? cell : nil
     }
 
     private func highlightedCells() -> Set<Int> {

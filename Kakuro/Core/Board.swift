@@ -99,6 +99,36 @@ struct Board {
         notes[cell] ^= Digits.bit(digit)
     }
 
+    /// Notes every digit both clues still allow, minus digits already placed in its runs.
+    /// Returns false when nothing changed.
+    @discardableResult
+    mutating func fillNotes(at cell: Int) -> Bool {
+        guard isEditable(cell), values[cell] == 0 else { return false }
+        let mask = crossingMask(cell)
+        guard mask != notes[cell] else { return false }
+        steps.append(Step(cell: cell, value: 0, note: notes[cell], cleared: [:]))
+        notes[cell] = mask
+        return true
+    }
+
+    /// The plate to move to after filling `cell`: the next empty one along its across run,
+    /// then along its down run (wrapping inside the run). Nil when both runs are full.
+    func nextEmpty(after cell: Int) -> Int? {
+        for run in puzzle.runs(through: cell) {
+            guard let at = run.cells.firstIndex(of: cell) else { continue }
+            let order = Array(run.cells[(at + 1)...]) + Array(run.cells[..<at])
+            if let next = order.first(where: { values[$0] == 0 && !hinted.contains($0) }) {
+                return next
+            }
+        }
+        return nil
+    }
+
+    /// True when a digit just written at `cell` completed one of its runs correctly.
+    func completedRun(at cell: Int) -> Run? {
+        puzzle.runs(through: cell).first { isSatisfied($0) }
+    }
+
     mutating func erase(at cell: Int) {
         guard isEditable(cell), values[cell] != 0 || notes[cell] != 0 else { return }
         steps.append(Step(cell: cell, value: values[cell], note: notes[cell], cleared: [:]))
