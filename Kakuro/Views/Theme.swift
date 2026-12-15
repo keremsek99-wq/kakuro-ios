@@ -12,19 +12,19 @@ enum Theme {
     /// Screen background.
     static let background = dynamic(0xF4EFE6, 0x12161F)
     /// Cards and white cells.
-    static let paper = dynamic(0xFFFDF8, 0x1E2431)
+    static let paper = dynamic(0xFFFDF8, 0x2B3347)
     /// Text and digits.
     static let ink = dynamic(0x1F2A44, 0xEEF0F5)
     static let inkSoft = dynamic(0x6B7388, 0x9AA2B5)
     /// Blocks and clue cells.
-    static let block = dynamic(0x1F2A44, 0x0B0E14)
+    static let block = dynamic(0x1F2A44, 0x080A0F)
     static let clueText = dynamic(0xF4EFE6, 0xC9CEDA)
-    static let gridLine = dynamic(0xC9C2B4, 0x39415A)
+    static let gridLine = dynamic(0xC9C2B4, 0x4A536E)
     static let accent = dynamic(0xE4572E, 0xFF7A52)
     /// The selected cell.
     static let selected = dynamic(0xFAD9B8, 0x6B3A26)
     /// The runs through the selected cell.
-    static let runTint = dynamic(0xF6ECDD, 0x2A3145)
+    static let runTint = dynamic(0xF6ECDD, 0x3A4460)
     static let wrong = dynamic(0xC62828, 0xFF6B6B)
     static let hinted = dynamic(0x2E7D6B, 0x6FD3B8)
     static let good = dynamic(0x2E7D6B, 0x6FD3B8)

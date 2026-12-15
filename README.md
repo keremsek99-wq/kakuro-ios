@@ -5,7 +5,7 @@ Kakuro for iPhone. Working name; see `studio-hq/decisions/2026-12-15-kakuro-thir
 ## Status
 
 - Puzzle pipeline: done. 600 ladder levels and 730 daily puzzles, each proven to have exactly one solution and to be solvable by logic alone (no guessing).
-- iOS app: not started.
+- iOS app: first playable build in PR #1 (board, notes, explained hints, combination helper, daily puzzle, AdMob, StoreKit). CI builds, runs the unit tests and publishes screenshots to a `ci-screenshots-*` branch.
 
 ## Puzzle pipeline
 
