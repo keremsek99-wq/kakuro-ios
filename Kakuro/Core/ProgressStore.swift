@@ -18,6 +18,26 @@ final class ProgressStore: ObservableObject {
         var delivered: [String] = []
         var rewardedDay = ""
         var rewardedToday = 0
+        /// Best stars (1...3) per puzzle id.
+        var stars: [String: Int] = [:]
+
+        init() {}
+
+        /// Every field is optional on disk, so a save from an older version still loads.
+        init(from decoder: Decoder) throws {
+            let box = try decoder.container(keyedBy: CodingKeys.self)
+            level = try box.decodeIfPresent(Int.self, forKey: .level) ?? 1
+            hints = try box.decodeIfPresent(Int.self, forKey: .hints) ?? ProgressStore.startingHints
+            dailyDone = try box.decodeIfPresent([String].self, forKey: .dailyDone) ?? []
+            solvedCount = try box.decodeIfPresent(Int.self, forKey: .solvedCount) ?? 0
+            bestSeconds = try box.decodeIfPresent([String: Int].self, forKey: .bestSeconds) ?? [:]
+            showMistakes = try box.decodeIfPresent(Bool.self, forKey: .showMistakes) ?? true
+            saved = try box.decodeIfPresent([String: Board.Saved].self, forKey: .saved) ?? [:]
+            delivered = try box.decodeIfPresent([String].self, forKey: .delivered) ?? []
+            rewardedDay = try box.decodeIfPresent(String.self, forKey: .rewardedDay) ?? ""
+            rewardedToday = try box.decodeIfPresent(Int.self, forKey: .rewardedToday) ?? 0
+            stars = try box.decodeIfPresent([String: Int].self, forKey: .stars) ?? [:]
+        }
     }
 
     nonisolated static let startingHints = 5
@@ -87,6 +107,22 @@ final class ProgressStore: ObservableObject {
 
     func isDailyDone(_ day: String) -> Bool { state.dailyDone.contains(day) }
 
+    // MARK: - Stars
+
+    /// One star for finishing, one for using no hint, one for no wrong digit.
+    nonisolated static func stars(hints: Int, slips: Int) -> Int {
+        1 + (hints == 0 ? 1 : 0) + (slips == 0 ? 1 : 0)
+    }
+
+    func stars(for id: String) -> Int { state.stars[id] ?? 0 }
+
+    /// Keeps the best result for a puzzle.
+    func recordStars(_ stars: Int, for id: String) {
+        guard stars > (state.stars[id] ?? 0) else { return }
+        state.stars[id] = min(3, stars)
+        persist()
+    }
+
     /// Days in a row ending today (or yesterday, when today's is still open).
     func dailyStreak(today: Date = Date(), calendar: Calendar = .current) -> Int {
         var count = 0
@@ -150,6 +186,7 @@ final class ProgressStore: ObservableObject {
         state.hints = 8
         state.solvedCount = 41
         state.bestSeconds = ["easy": 96, "medium": 312]
+        for number in 1..<37 { state.stars["L-\(number)"] = number % 5 == 0 ? 2 : 3 }
         var date = Date()
         for _ in 0..<4 {
             date = Calendar.current.date(byAdding: .day, value: -1, to: date) ?? date

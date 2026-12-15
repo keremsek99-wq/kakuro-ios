@@ -127,6 +127,34 @@ final class BoardTests: XCTestCase {
         XCTAssertNil(board.hint())
     }
 
+    func testRunState() {
+        let puzzle = small()
+        var board = Board(puzzle: puzzle)
+        let across = puzzle.runs(through: 4)[0]
+        XCTAssertEqual(board.remaining(across), 4)
+        XCTAssertFalse(board.isSatisfied(across))
+        XCTAssertFalse(board.isBroken(across))
+        board.place(1, at: 4)
+        XCTAssertEqual(board.remaining(across), 3)
+        board.place(2, at: 5)
+        XCTAssertTrue(board.isBroken(across), "full, but 1 + 2 is not 4")
+        board.place(3, at: 5)
+        XCTAssertTrue(board.isSatisfied(across))
+        XCTAssertFalse(board.isBroken(across))
+    }
+
+    func testFittingDigits() {
+        var board = Board(puzzle: small())
+        // Across 4 allows 1 and 3, down 3 allows 1 and 2.
+        XCTAssertEqual(board.fittingDigits(at: 4), [1])
+        // Across 6 allows 1, 2, 4, 5; down 7 allows 1...6.
+        XCTAssertEqual(board.fittingDigits(at: 8), [1, 2, 4, 5])
+        // What the plate holds now does not narrow its own keys.
+        board.place(5, at: 8)
+        XCTAssertEqual(board.fittingDigits(at: 8), [1, 2, 4, 5])
+        XCTAssertTrue(board.fittingDigits(at: 0).isEmpty)
+    }
+
     func testSavedRoundTrip() {
         let puzzle = small()
         var board = Board(puzzle: puzzle)

@@ -15,6 +15,7 @@ struct KakuroApp: App {
             HomeView(initialMode: KakuroApp.debugMode())
                 .environmentObject(progress)
                 .environmentObject(store)
+                .preferredColorScheme(.light)
                 .onAppear { store.attach(progress) }
                 .onChange(of: scenePhase) { _, phase in
                     // A launch that asked before the app was active retries once it is.

@@ -160,6 +160,28 @@ struct Board {
         return out
     }
 
+    /// Every cell filled, no repeats, and the total is exactly the clue.
+    func isSatisfied(_ run: Run) -> Bool {
+        let digits = run.cells.map { values[$0] }
+        return !digits.contains(0) && Set(digits).count == digits.count && digits.reduce(0, +) == run.sum
+    }
+
+    /// Every cell filled, yet the run breaks a rule.
+    func isBroken(_ run: Run) -> Bool {
+        !run.cells.contains { values[$0] == 0 } && !isSatisfied(run)
+    }
+
+    /// How much the run still needs. Negative when it is over.
+    func remaining(_ run: Run) -> Int {
+        run.sum - run.cells.reduce(0) { $0 + values[$1] }
+    }
+
+    /// Digits the two clues through a cell still allow, ignoring what the cell holds now.
+    func fittingDigits(at cell: Int) -> Set<Int> {
+        guard cell >= 0, cell < puzzle.cellCount, puzzle.white[cell] else { return [] }
+        return Set(Digits.list(crossingMask(cell)))
+    }
+
     /// Digit sets that can still fill the run, given the digits already in it.
     func combos(for run: Run) -> [[Int]] {
         var placed: UInt16 = 0
@@ -219,7 +241,7 @@ struct Board {
         var mask = Digits.all
         for run in puzzle.runs(through: cell) {
             var placed: UInt16 = 0
-            for other in run.cells where values[other] != 0 {
+            for other in run.cells where other != cell && values[other] != 0 {
                 placed |= Digits.bit(values[other])
             }
             var allowed: UInt16 = 0

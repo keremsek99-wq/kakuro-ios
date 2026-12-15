@@ -80,6 +80,30 @@ final class ProgressTests: XCTestCase {
         XCTAssertTrue(store.isDailyDone("2027-01-10"))
     }
 
+    func testStars() {
+        XCTAssertEqual(ProgressStore.stars(hints: 0, slips: 0), 3)
+        XCTAssertEqual(ProgressStore.stars(hints: 2, slips: 0), 2)
+        XCTAssertEqual(ProgressStore.stars(hints: 1, slips: 4), 1)
+        let (store, defaults) = fresh()
+        XCTAssertEqual(store.stars(for: "L-1"), 0)
+        store.recordStars(2, for: "L-1")
+        store.recordStars(1, for: "L-1")
+        XCTAssertEqual(store.stars(for: "L-1"), 2, "the best result is kept")
+        XCTAssertEqual(ProgressStore(defaults: defaults).stars(for: "L-1"), 2)
+    }
+
+    func testOlderSavesStillLoad() throws {
+        let name = "kakuro-tests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        // A save written before stars existed.
+        defaults.set(Data(#"{"level":7,"hints":3}"#.utf8), forKey: "progress.v1")
+        let store = ProgressStore(defaults: defaults)
+        XCTAssertEqual(store.state.level, 7)
+        XCTAssertEqual(store.state.hints, 3)
+        XCTAssertTrue(store.state.showMistakes)
+        XCTAssertEqual(store.stars(for: "L-1"), 0)
+    }
+
     func testAdPolicy() {
         XCTAssertFalse(AdPolicy.interstitialAllowed(level: 5, noAds: false, secondsSinceLast: 999, levelsSinceLast: 9))
         XCTAssertTrue(AdPolicy.interstitialAllowed(level: 6, noAds: false, secondsSinceLast: 150, levelsSinceLast: 1))
