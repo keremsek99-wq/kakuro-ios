@@ -56,13 +56,12 @@ targets:
           ADMOB_APP_ID: ca-app-pub-3940256099942544~1458002511
           ADMOB_REWARDED_UNIT: ca-app-pub-3940256099942544/1712485313
           ADMOB_INTERSTITIAL_UNIT: ca-app-pub-3940256099942544/4411468910
-        # Release (TestFlight, App Store): the real AdMob app goes here once it exists.
-        # Until then the Google test app id keeps the SDK from crashing at launch and
-        # empty unit ids keep ads off (see Ads.configured).
+        # Release (TestFlight, App Store): the real AdMob app (pub-6137122529945841).
+        # TestFlight builds still request Google's test ad units, see Ads.swift.
         Release:
-          ADMOB_APP_ID: ca-app-pub-3940256099942544~1458002511
-          ADMOB_REWARDED_UNIT: ""
-          ADMOB_INTERSTITIAL_UNIT: ""
+          ADMOB_APP_ID: ca-app-pub-6137122529945841~9487496137
+          ADMOB_REWARDED_UNIT: ca-app-pub-6137122529945841/6861332793
+          ADMOB_INTERSTITIAL_UNIT: ca-app-pub-6137122529945841/3100896237
   KakuroTests:
     type: bundle.unit-test
     platform: iOS
