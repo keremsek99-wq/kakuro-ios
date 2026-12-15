@@ -1,0 +1,82 @@
+name: Kakuro
+options:
+  bundleIdPrefix: com.keremsekerci
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  GoogleMobileAds:
+    url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
+    from: 13.0.0
+  TelemetryDeck:
+    url: https://github.com/TelemetryDeck/SwiftSDK
+    from: 2.14.2
+targets:
+  Kakuro:
+    type: application
+    platform: iOS
+    sources:
+      - path: Kakuro
+        excludes:
+          - PrivacyInfo.xcprivacy
+      - path: Kakuro/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    dependencies:
+      - package: GoogleMobileAds
+      - package: TelemetryDeck
+    scheme:
+      testTargets:
+        - KakuroTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.kakuro
+        # Individual team: Kerem Sekerci. Simulator CI passes CODE_SIGNING_ALLOWED=NO.
+        DEVELOPMENT_TEAM: Y2QMC43SDB
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Config/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/Kakuro.entitlements
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_CFBundleDisplayName: Kakuro
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.puzzle-games
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_TESTABILITY: YES
+        ENABLE_DEBUG_DYLIB: NO
+        # TelemetryDeck app id. Empty = analytics off.
+        TELEMETRYDECK_APP_ID: ""
+      configs:
+        # Debug (simulator, CI): Google's public test app and test ad units.
+        Debug:
+          ADMOB_APP_ID: ca-app-pub-3940256099942544~1458002511
+          ADMOB_REWARDED_UNIT: ca-app-pub-3940256099942544/1712485313
+          ADMOB_INTERSTITIAL_UNIT: ca-app-pub-3940256099942544/4411468910
+        # Release (TestFlight, App Store): the real AdMob app goes here once it exists.
+        # Until then the Google test app id keeps the SDK from crashing at launch and
+        # empty unit ids keep ads off (see Ads.configured).
+        Release:
+          ADMOB_APP_ID: ca-app-pub-3940256099942544~1458002511
+          ADMOB_REWARDED_UNIT: ""
+          ADMOB_INTERSTITIAL_UNIT: ""
+  KakuroTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - KakuroTests
+    dependencies:
+      - target: Kakuro
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.kakuro.tests
+        DEVELOPMENT_TEAM: Y2QMC43SDB
+        CODE_SIGN_STYLE: Automatic
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Kakuro.app/Kakuro"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"

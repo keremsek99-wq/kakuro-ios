@@ -1,0 +1,160 @@
+import Foundation
+
+/// Everything the player has earned or left half done, kept in UserDefaults.
+@MainActor
+final class ProgressStore: ObservableObject {
+    struct State: Codable, Equatable {
+        /// The next ladder level to play, from 1.
+        var level = 1
+        var hints = ProgressStore.startingHints
+        var dailyDone: [String] = []
+        var solvedCount = 0
+        /// Best time in seconds per tier name.
+        var bestSeconds: [String: Int] = [:]
+        var showMistakes = true
+        /// Half-done boards by puzzle id.
+        var saved: [String: Board.Saved] = [:]
+        /// Purchases already turned into hints, so none is counted twice.
+        var delivered: [String] = []
+        var rewardedDay = ""
+        var rewardedToday = 0
+    }
+
+    nonisolated static let startingHints = 5
+    nonisolated static let rewardedHints = 3
+    /// Rewarded ads for hints per day.
+    nonisolated static let rewardedPerDay = 5
+    private static let key = "progress.v1"
+
+    @Published private(set) var state: State
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        if let data = defaults.data(forKey: ProgressStore.key),
+           let decoded = try? JSONDecoder().decode(State.self, from: data) {
+            state = decoded
+        } else {
+            state = State()
+        }
+    }
+
+    private func persist() {
+        if let data = try? JSONEncoder().encode(state) {
+            defaults.set(data, forKey: ProgressStore.key)
+        }
+    }
+
+    // MARK: - Boards
+
+    func saved(for id: String) -> Board.Saved? { state.saved[id] }
+
+    func save(_ board: Board, seconds: Int) {
+        if board.isEmpty {
+            state.saved[board.puzzle.id] = nil
+        } else {
+            state.saved[board.puzzle.id] = board.saved(seconds: seconds)
+        }
+        persist()
+    }
+
+    /// Records a finished ladder level. Returns true when the time is a new best for its tier.
+    @discardableResult
+    func completeLevel(_ number: Int, puzzle: Puzzle, seconds: Int) -> Bool {
+        state.saved[puzzle.id] = nil
+        if number >= state.level { state.level = number + 1 }
+        let best = recordSolve(tier: puzzle.tier, seconds: seconds)
+        persist()
+        return best
+    }
+
+    @discardableResult
+    func completeDaily(_ day: String, puzzle: Puzzle, seconds: Int) -> Bool {
+        state.saved[puzzle.id] = nil
+        if !state.dailyDone.contains(day) { state.dailyDone.append(day) }
+        let best = recordSolve(tier: puzzle.tier, seconds: seconds)
+        persist()
+        return best
+    }
+
+    private func recordSolve(tier: Tier, seconds: Int) -> Bool {
+        state.solvedCount += 1
+        let old = state.bestSeconds[tier.rawValue]
+        guard seconds > 0, old == nil || seconds < (old ?? 0) else { return false }
+        state.bestSeconds[tier.rawValue] = seconds
+        return old != nil
+    }
+
+    func isDailyDone(_ day: String) -> Bool { state.dailyDone.contains(day) }
+
+    /// Days in a row ending today (or yesterday, when today's is still open).
+    func dailyStreak(today: Date = Date(), calendar: Calendar = .current) -> Int {
+        var count = 0
+        var date = today
+        if !isDailyDone(PackStore.dayString(date, calendar: calendar)) {
+            guard let previous = calendar.date(byAdding: .day, value: -1, to: date) else { return 0 }
+            date = previous
+        }
+        while isDailyDone(PackStore.dayString(date, calendar: calendar)) {
+            count += 1
+            guard let previous = calendar.date(byAdding: .day, value: -1, to: date) else { break }
+            date = previous
+        }
+        return count
+    }
+
+    // MARK: - Hints
+
+    func useHint() -> Bool {
+        guard state.hints > 0 else { return false }
+        state.hints -= 1
+        persist()
+        return true
+    }
+
+    func canWatchForHints(today: String = PackStore.dayString()) -> Bool {
+        state.rewardedDay != today || state.rewardedToday < ProgressStore.rewardedPerDay
+    }
+
+    func addRewardedHints(today: String = PackStore.dayString()) {
+        if state.rewardedDay != today {
+            state.rewardedDay = today
+            state.rewardedToday = 0
+        }
+        state.rewardedToday += 1
+        state.hints += ProgressStore.rewardedHints
+        persist()
+    }
+
+    /// Returns false when this purchase was already delivered.
+    func addPurchasedHints(_ count: Int, transaction: String) -> Bool {
+        guard !state.delivered.contains(transaction) else { return false }
+        state.delivered.append(transaction)
+        state.hints += count
+        persist()
+        return true
+    }
+
+    // MARK: - Settings
+
+    func setShowMistakes(_ on: Bool) {
+        state.showMistakes = on
+        persist()
+    }
+
+    #if DEBUG
+    /// CI screenshots: a player some way into the game.
+    func seedSample() {
+        state = State()
+        state.level = 37
+        state.hints = 8
+        state.solvedCount = 41
+        state.bestSeconds = ["easy": 96, "medium": 312]
+        var date = Date()
+        for _ in 0..<4 {
+            date = Calendar.current.date(byAdding: .day, value: -1, to: date) ?? date
+            state.dailyDone.append(PackStore.dayString(date))
+        }
+    }
+    #endif
+}

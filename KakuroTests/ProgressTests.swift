@@ -1,0 +1,92 @@
+import XCTest
+@testable import Kakuro
+
+@MainActor
+final class ProgressTests: XCTestCase {
+    private func fresh() -> (ProgressStore, UserDefaults) {
+        let name = "kakuro-tests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        return (ProgressStore(defaults: defaults), defaults)
+    }
+
+    private func small() -> Puzzle {
+        Puzzle(id: "L-1", tier: .intro, rows: 3, cols: 3, mask: ["###", "#..", "#.."], solution: "1324")!
+    }
+
+    func testStartsAtLevelOneWithHints() {
+        let (store, _) = fresh()
+        XCTAssertEqual(store.state.level, 1)
+        XCTAssertEqual(store.state.hints, ProgressStore.startingHints)
+    }
+
+    func testCompleteLevelAdvancesAndPersists() {
+        let (store, defaults) = fresh()
+        XCTAssertFalse(store.completeLevel(1, puzzle: small(), seconds: 80), "a first time is not a new best")
+        XCTAssertEqual(store.state.level, 2)
+        XCTAssertTrue(store.completeLevel(2, puzzle: small(), seconds: 60))
+        XCTAssertFalse(store.completeLevel(3, puzzle: small(), seconds: 70))
+        // Replaying an old level does not move the ladder back.
+        store.completeLevel(1, puzzle: small(), seconds: 90)
+        XCTAssertEqual(store.state.level, 4)
+        let reloaded = ProgressStore(defaults: defaults)
+        XCTAssertEqual(reloaded.state.level, 4)
+        XCTAssertEqual(reloaded.state.bestSeconds["intro"], 60)
+        XCTAssertEqual(reloaded.state.solvedCount, 4)
+    }
+
+    func testSavedBoards() {
+        let (store, defaults) = fresh()
+        var board = Board(puzzle: small())
+        store.save(board, seconds: 5)
+        XCTAssertNil(store.saved(for: "L-1"), "an untouched board is not saved")
+        board.place(1, at: 4)
+        store.save(board, seconds: 12)
+        XCTAssertEqual(ProgressStore(defaults: defaults).saved(for: "L-1")?.seconds, 12)
+        store.completeLevel(1, puzzle: small(), seconds: 30)
+        XCTAssertNil(store.saved(for: "L-1"))
+    }
+
+    func testHints() {
+        let (store, _) = fresh()
+        for _ in 0..<ProgressStore.startingHints { XCTAssertTrue(store.useHint()) }
+        XCTAssertFalse(store.useHint())
+        XCTAssertTrue(store.addPurchasedHints(20, transaction: "a"))
+        XCTAssertFalse(store.addPurchasedHints(20, transaction: "a"), "the same purchase twice")
+        XCTAssertEqual(store.state.hints, 20)
+    }
+
+    func testRewardedHintsHaveADailyCap() {
+        let (store, _) = fresh()
+        for _ in 0..<ProgressStore.rewardedPerDay {
+            XCTAssertTrue(store.canWatchForHints(today: "2027-01-01"))
+            store.addRewardedHints(today: "2027-01-01")
+        }
+        XCTAssertFalse(store.canWatchForHints(today: "2027-01-01"))
+        XCTAssertTrue(store.canWatchForHints(today: "2027-01-02"))
+    }
+
+    func testDailyStreak() {
+        let (store, _) = fresh()
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let today = calendar.date(from: DateComponents(year: 2027, month: 1, day: 10, hour: 12))!
+        XCTAssertEqual(store.dailyStreak(today: today, calendar: calendar), 0)
+        store.completeDaily("2027-01-08", puzzle: small(), seconds: 50)
+        store.completeDaily("2027-01-09", puzzle: small(), seconds: 50)
+        XCTAssertEqual(store.dailyStreak(today: today, calendar: calendar), 2, "today is still open")
+        store.completeDaily("2027-01-10", puzzle: small(), seconds: 50)
+        XCTAssertEqual(store.dailyStreak(today: today, calendar: calendar), 3)
+        XCTAssertTrue(store.isDailyDone("2027-01-10"))
+    }
+
+    func testAdPolicy() {
+        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 5, noAds: false, secondsSinceLast: 999, levelsSinceLast: 9))
+        XCTAssertTrue(AdPolicy.interstitialAllowed(level: 6, noAds: false, secondsSinceLast: 150, levelsSinceLast: 1))
+        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 6, noAds: false, secondsSinceLast: 149, levelsSinceLast: 1))
+        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 60, noAds: true, secondsSinceLast: 999, levelsSinceLast: 9))
+        XCTAssertFalse(AdPolicy.mayStartAds(tracking: .notDetermined))
+        XCTAssertTrue(AdPolicy.allowsPersonalizedAds(tracking: .authorized))
+        XCTAssertFalse(AdPolicy.allowsPersonalizedAds(tracking: .denied))
+    }
+}
