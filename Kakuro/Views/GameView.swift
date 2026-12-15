@@ -1,0 +1,497 @@
+import SwiftUI
+import Combine
+
+struct GameView: View {
+    @EnvironmentObject private var progress: ProgressStore
+    @EnvironmentObject private var store: Store
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+
+    @State private var mode: GameMode
+    @State private var board: Board
+    @State private var seconds: Int
+    @State private var selected: Int?
+    @State private var notesMode = false
+    @State private var hintMessage: String?
+    @State private var hintsUsed = 0
+    @State private var slips = 0
+    @State private var solved = false
+    @State private var newBest = false
+    @State private var showHints = false
+    @State private var showNoAds = false
+    @State private var offerNoAds = false
+
+    private let demoSolved: Bool
+    private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    init(session: GameSession) {
+        _mode = State(initialValue: session.mode)
+        _board = State(initialValue: Board(puzzle: session.puzzle, saved: session.saved))
+        _seconds = State(initialValue: session.saved?.seconds ?? 0)
+        demoSolved = session.demoSolved
+    }
+
+    /// The ladder position used for ad rules and analytics. Dailies count as the current level.
+    private var levelNumber: Int {
+        if case .level(let number) = mode { return number }
+        return progress.state.level
+    }
+
+    private var title: String {
+        switch mode {
+        case .level(let number): return String(localized: "Lunch \(number)")
+        case .daily: return String(localized: "Daily special")
+        }
+    }
+
+    private var earnedStars: Int { ProgressStore.stars(hints: hintsUsed, slips: slips) }
+
+    var body: some View {
+        ZStack {
+            Theme.sand.ignoresSafeArea()
+            VStack(spacing: 0) {
+                Awning()
+                VStack(spacing: 10) {
+                    topBar
+                    ottoRow
+                    BoardView(board: board, selected: selected, showMistakes: progress.state.showMistakes) { cell in
+                        selected = cell
+                        hintMessage = nil
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.top, 14)
+                    .padding(.bottom, 12)
+                    .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.teal))
+                    .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.tealEdge).offset(y: 6))
+                    .padding(.bottom, 6)
+                    Spacer(minLength: 0)
+                    actions
+                    keypad
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 8)
+                .padding(.bottom, 8)
+            }
+            if solved { solvedCard }
+        }
+        .onAppear(perform: start)
+        .onDisappear { Ads.shared.gameOnScreen = false }
+        .onReceive(ticker) { _ in
+            guard scenePhase == .active, !solved, !showHints, !showNoAds else { return }
+            seconds += 1
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active, !solved { progress.save(board, seconds: seconds) }
+        }
+        .sheet(isPresented: $showHints) {
+            HintShopView().environmentObject(progress).environmentObject(store)
+        }
+        .sheet(isPresented: $showNoAds) { NoAdsView().environmentObject(store) }
+    }
+
+    // MARK: - Pieces
+
+    private var topBar: some View {
+        HStack {
+            Button {
+                if !solved { progress.save(board, seconds: seconds) }
+                dismiss()
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 17, weight: .bold))
+                    .frame(width: 44, height: 38)
+            }
+            .buttonStyle(ChunkyButtonStyle(fill: .white, radius: 19, depth: 4))
+            .accessibilityLabel(Text("Back"))
+            Spacer()
+            VStack(spacing: 0) {
+                Text(title)
+                    .font(Theme.title(19))
+                    .foregroundStyle(Theme.cream)
+                Text(board.puzzle.tier.label)
+                    .font(Theme.body(13, weight: .semibold))
+                    .foregroundStyle(Theme.sand)
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.brown))
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.brownEdge).offset(y: 4))
+            .padding(.bottom, 4)
+            Spacer()
+            Pill(text: timeText(seconds)) { EmptyView() }
+                .accessibilityLabel(Text("Time \(timeText(seconds))"))
+        }
+    }
+
+    /// Otto and what he has to say: a hint, or what the guests of the selected plate still want.
+    private var ottoRow: some View {
+        HStack(alignment: .bottom, spacing: 6) {
+            OttoView(mood: selected == nil && hintMessage == nil ? .smile : .think)
+                .frame(width: 62)
+            VStack(alignment: .leading, spacing: 3) {
+                if let hintMessage {
+                    Text(hintMessage)
+                        .font(Theme.body(15, weight: .semibold))
+                        .foregroundStyle(Theme.dark)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let selected {
+                    ForEach(board.puzzle.runs(through: selected), id: \.self) { run in
+                        runLine(run)
+                    }
+                } else {
+                    Text("Tap a plate. Every guest wants an exact total, and never the same dish twice.")
+                        .font(Theme.body(15, weight: .semibold))
+                        .foregroundStyle(Theme.dark)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .background(UnevenRoundedRectangle(topLeadingRadius: 16, bottomLeadingRadius: 4,
+                                               bottomTrailingRadius: 16, topTrailingRadius: 16).fill(Color.white))
+            .background(UnevenRoundedRectangle(topLeadingRadius: 16, bottomLeadingRadius: 4,
+                                               bottomTrailingRadius: 16, topTrailingRadius: 16)
+                .fill(Theme.creamEdge).offset(y: 4))
+            .padding(.bottom, 12)
+        }
+        .padding(.bottom, -18)
+        .zIndex(1)
+    }
+
+    private func runLine(_ run: Run) -> some View {
+        let combos = board.combos(for: run)
+        let left = board.remaining(run)
+        let status: String
+        if board.isSatisfied(run) {
+            status = String(localized: "full!")
+        } else if left < 0 || combos.isEmpty {
+            status = String(localized: "too much")
+        } else {
+            status = String(localized: "\(left) to go")
+        }
+        let ways: String
+        if combos.isEmpty || board.isSatisfied(run) {
+            ways = ""
+        } else if combos.count <= 3 {
+            ways = combos.map { $0.map(String.init).joined(separator: "+") }.joined(separator: "  ")
+        } else {
+            ways = String(localized: "\(combos.count) ways")
+        }
+        return HStack(spacing: 6) {
+            Image(systemName: run.across ? "arrow.right" : "arrow.down")
+                .font(.system(size: 12, weight: .heavy))
+                .foregroundStyle(Theme.coral)
+            Text("\(run.sum)")
+                .font(Theme.body(16, weight: .heavy))
+                .foregroundStyle(Theme.dark)
+            Text(status)
+                .font(Theme.body(15, weight: .bold))
+                .foregroundStyle(left < 0 || combos.isEmpty ? Theme.wrong : Theme.coralEdge)
+            Text(ways)
+                .font(Theme.body(14, weight: .semibold).monospacedDigit())
+                .foregroundStyle(Theme.soft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var actions: some View {
+        HStack(spacing: 10) {
+            actionButton("Undo", "arrow.uturn.backward") {
+                if let cell = board.undo() { selected = cell }
+                changed()
+            }
+            .disabled(!board.canUndo || solved)
+            actionButton("Erase", "eraser") {
+                guard let selected else { return }
+                board.erase(at: selected)
+                changed()
+            }
+            .disabled(selected == nil || solved)
+            actionButton("Hint", "lightbulb", action: useHint)
+                .overlay(alignment: .topTrailing) {
+                    Text("\(progress.state.hints)")
+                        .font(Theme.body(13, weight: .heavy))
+                        .foregroundStyle(Color.white)
+                        .padding(.horizontal, 6)
+                        .frame(minWidth: 22, minHeight: 22)
+                        .background(Capsule().fill(Theme.coral))
+                        .offset(x: 4, y: -6)
+                        .accessibilityLabel(Text("\(progress.state.hints) hints left"))
+                }
+                .disabled(solved)
+        }
+    }
+
+    private func actionButton(_ title: LocalizedStringKey, _ icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: icon)
+                    .font(.system(size: 15, weight: .bold))
+                Text(title)
+                    .font(Theme.body(15, weight: .bold))
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 42)
+        }
+        .buttonStyle(ChunkyButtonStyle(fill: .white, radius: 21, depth: 4))
+    }
+
+    /// Digits the selected plate can still take are bright; the rest are dimmed, never locked.
+    private var keypad: some View {
+        let fitting: Set<Int>? = selected.map { board.fittingDigits(at: $0) }
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
+            ForEach(1...9, id: \.self) { digit in
+                let bright = fitting?.contains(digit) ?? true
+                Button {
+                    enter(digit)
+                } label: {
+                    Text("\(digit)")
+                        .font(Theme.title(27))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 48)
+                }
+                .buttonStyle(ChunkyButtonStyle(fill: bright ? Theme.yellow : Theme.dim,
+                                               edge: bright ? Theme.yellowEdge : Theme.dimEdge,
+                                               text: bright ? Theme.dark : Theme.soft, radius: 14))
+                .disabled(selected == nil || solved)
+            }
+            Button {
+                notesMode.toggle()
+            } label: {
+                Image(systemName: "pencil")
+                    .font(.system(size: 20, weight: .bold))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 48)
+            }
+            .buttonStyle(ChunkyButtonStyle(fill: notesMode ? Theme.coral : .white,
+                                           edge: notesMode ? Theme.coralEdge : Theme.creamEdge,
+                                           text: notesMode ? .white : Theme.dark, radius: 14))
+            .accessibilityLabel(Text(notesMode ? "Notes on" : "Notes off"))
+        }
+    }
+
+    private var solvedCard: some View {
+        ZStack {
+            Theme.teal.ignoresSafeArea()
+            Confetti().ignoresSafeArea()
+            VStack(spacing: 0) {
+                OttoView(mood: .cheer)
+                    .frame(width: 140)
+                    .zIndex(1)
+                VStack(spacing: 12) {
+                    Text("Everyone's full!")
+                        .font(Theme.title(32))
+                        .foregroundStyle(Theme.dark)
+                        .multilineTextAlignment(.center)
+                    HStack(spacing: 6) {
+                        ForEach(1...3, id: \.self) { index in
+                            Image(systemName: "star.fill")
+                                .font(.system(size: index == 2 ? 46 : 38))
+                                .foregroundStyle(index <= earnedStars ? Theme.yellow : Theme.dim)
+                        }
+                    }
+                    .accessibilityElement()
+                    .accessibilityLabel(Text("\(earnedStars) of 3 stars"))
+                    HStack(spacing: 8) {
+                        stat(timeText(seconds), newBest ? "new best" : "time")
+                        stat("\(hintsUsed)", "hints")
+                        stat("\(slips)", "slips")
+                    }
+                    if earnedStars < 3 {
+                        Text(hintsUsed > 0 ? "No hints next time earns another star." : "No wrong digits next time earns another star.")
+                            .font(Theme.body(15, weight: .semibold))
+                            .foregroundStyle(Theme.soft)
+                            .multilineTextAlignment(.center)
+                    }
+                    if case .level(let number) = mode {
+                        Button(String(localized: "Next lunch · \(number + 1)")) { next(after: number) }
+                            .buttonStyle(PrimaryButtonStyle())
+                    }
+                    if case .daily = mode {
+                        Button(String(localized: "Today's leaderboard")) { GameCenter.shared.showDailyBoard() }
+                            .buttonStyle(PrimaryButtonStyle())
+                    }
+                    if offerNoAds, !store.noAds {
+                        Button(store.removeAdsTitle) { showNoAds = true }
+                            .font(Theme.body(16, weight: .bold))
+                            .foregroundStyle(Theme.coralEdge)
+                    }
+                    Button(String(localized: "Back to the street")) { dismiss() }
+                        .font(Theme.body(16, weight: .bold))
+                        .foregroundStyle(Theme.dark)
+                        .frame(height: 40)
+                }
+                .padding(.horizontal, 22)
+                .padding(.top, 34)
+                .padding(.bottom, 18)
+                .frame(maxWidth: 340)
+                .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Theme.cream))
+                .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Theme.tealEdge).offset(y: 8))
+                .padding(.top, -28)
+            }
+            .padding(24)
+        }
+        .transition(.opacity)
+    }
+
+    private func stat(_ value: String, _ label: LocalizedStringKey) -> some View {
+        VStack(spacing: 0) {
+            Text(value)
+                .font(Theme.title(21).monospacedDigit())
+                .foregroundStyle(Theme.dark)
+            Text(label)
+                .font(Theme.body(13, weight: .semibold))
+                .foregroundStyle(Theme.soft)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white))
+    }
+
+    // MARK: - Actions
+
+    private func start() {
+        Ads.shared.gameOnScreen = true
+        Ads.shared.levelOpened(levelNumber, noAds: store.noAds)
+        if board.isEmpty && seconds == 0 {
+            Track.levelStarted(levelNumber, tier: board.puzzle.tier.rawValue)
+        }
+        #if DEBUG
+        // CI screenshots: -demoSelect YES serves two guests and selects the next plate.
+        if UserDefaults.standard.bool(forKey: "demoSelect"), board.isEmpty {
+            let puzzle = board.puzzle
+            for run in puzzle.runs.filter({ $0.across }).prefix(2) {
+                for cell in run.cells { board.place(puzzle.solution[cell], at: cell) }
+            }
+            selected = (0..<puzzle.cellCount).first { puzzle.white[$0] && board.values[$0] == 0 }
+        }
+        if demoSolved, !solved {
+            seconds = 187
+            hintsUsed = 1
+            solved = true
+        }
+        #endif
+    }
+
+    private func enter(_ digit: Int) {
+        guard let selected, !solved else { return }
+        hintMessage = nil
+        if notesMode {
+            board.toggleNote(digit, at: selected)
+        } else {
+            board.place(digit, at: selected)
+            if board.isWrong(selected) { slips += 1 }
+        }
+        changed()
+    }
+
+    private func changed() {
+        if board.isSolved {
+            finish()
+        } else {
+            progress.save(board, seconds: seconds)
+        }
+    }
+
+    private func useHint() {
+        guard !solved, let hint = board.hint(preferring: selected) else { return }
+        guard progress.useHint() else {
+            Track.hintsEmpty(level: levelNumber)
+            showHints = true
+            return
+        }
+        hintsUsed += 1
+        Track.hintUsed(kind: "\(hint.kind)", level: levelNumber)
+        board.apply(hint)
+        selected = hint.cell
+        hintMessage = message(for: hint)
+        changed()
+    }
+
+    private func message(for hint: Hint) -> String {
+        switch hint.kind {
+        case .mistake:
+            return String(localized: "That plate was wrong. It should be \(hint.digit).")
+        case .crossing:
+            let parts = board.puzzle.runs(through: hint.cell).map { run in
+                run.across
+                    ? String(localized: "Across, \(run.cells.count) plates make \(run.sum).")
+                    : String(localized: "Down, \(run.cells.count) plates make \(run.sum).")
+            }
+            return parts.joined(separator: " ") + " " + String(localized: "Only \(hint.digit) fits both.")
+        case .logic:
+            return String(localized: "The guests around this plate rule out every other digit. It has to be \(hint.digit).")
+        }
+    }
+
+    private func finish() {
+        let puzzle = board.puzzle
+        switch mode {
+        case .level(let number):
+            newBest = progress.completeLevel(number, puzzle: puzzle, seconds: seconds)
+            Track.levelCompleted(number, tier: puzzle.tier.rawValue, seconds: seconds, hints: hintsUsed)
+        case .daily(let day):
+            newBest = progress.completeDaily(day, puzzle: puzzle, seconds: seconds)
+            Track.dailyCompleted(tier: puzzle.tier.rawValue, seconds: seconds, hints: hintsUsed,
+                                 streak: progress.dailyStreak())
+        }
+        progress.recordStars(earnedStars, for: puzzle.id)
+        if case .daily = mode { GameCenter.shared.submitDaily(seconds: seconds, hints: hintsUsed) }
+        GameCenter.shared.submitTotals()
+        if NoAdsOffer.isDue, !store.noAds {
+            offerNoAds = true
+            NoAdsOffer.markOffered()
+        }
+        selected = nil
+        withAnimation(.easeOut(duration: 0.25)) { solved = true }
+    }
+
+    private func next(after number: Int) {
+        Ads.shared.interstitialThen(level: number, noAds: store.noAds) {
+            guard let puzzle = PackStore.shared.level(number + 1) else {
+                dismiss()
+                return
+            }
+            mode = .level(number + 1)
+            board = Board(puzzle: puzzle, saved: progress.saved(for: puzzle.id))
+            seconds = progress.saved(for: puzzle.id)?.seconds ?? 0
+            selected = nil
+            notesMode = false
+            hintMessage = nil
+            hintsUsed = 0
+            slips = 0
+            newBest = false
+            offerNoAds = false
+            solved = false
+            Ads.shared.levelOpened(number + 1, noAds: store.noAds)
+            Track.levelStarted(number + 1, tier: puzzle.tier.rawValue)
+        }
+    }
+}
+
+/// A few paper scraps behind the solved card. Fixed places, so screenshots are stable.
+struct Confetti: View {
+    private let pieces: [(CGFloat, CGFloat, CGFloat, CGFloat, Int, Double)] = [
+        (0.10, 0.14, 14, 14, 0, 0), (0.82, 0.18, 18, 8, 1, 25), (0.23, 0.30, 16, 8, 2, -30),
+        (0.77, 0.34, 12, 12, 0, 0), (0.15, 0.47, 18, 8, 1, 40), (0.86, 0.51, 14, 14, 0, 0),
+        (0.51, 0.13, 16, 8, 2, 15), (0.38, 0.21, 10, 10, 1, 0), (0.64, 0.25, 10, 10, 2, 0),
+        (0.08, 0.78, 16, 8, 1, 20), (0.90, 0.82, 12, 12, 2, 0)
+    ]
+
+    var body: some View {
+        GeometryReader { proxy in
+            ForEach(Array(pieces.enumerated()), id: \.offset) { _, piece in
+                RoundedRectangle(cornerRadius: min(piece.2, piece.3) / 2.5)
+                    .fill([Theme.coral, Theme.yellow, Color.white][piece.4])
+                    .frame(width: piece.2, height: piece.3)
+                    .rotationEffect(.degrees(piece.5))
+                    .position(x: proxy.size.width * piece.0, y: proxy.size.height * piece.1)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}

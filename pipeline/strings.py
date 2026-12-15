@@ -1,0 +1,262 @@
+"""Writes Kakuro/Localizable.xcstrings and Kakuro/InfoPlist.xcstrings.
+
+    python pipeline/strings.py
+
+Keys are the English source strings as Swift sees them (Int interpolations become %lld,
+String interpolations %@). A key missing here still shows, in English.
+Entries: key -> {lang: text}, or {lang: (one, other)} for plural forms.
+"""
+
+import json
+import os
+
+LANGS = ["tr", "de", "fr", "es", "ja", "ko"]
+
+S = {
+    # Tiers
+    "Warm-up": dict(tr="Isınma", de="Aufwärmen", fr="Échauffement", es="Calentamiento", ja="ウォームアップ", ko="워밍업"),
+    "Easy": dict(tr="Kolay", de="Leicht", fr="Facile", es="Fácil", ja="かんたん", ko="쉬움"),
+    "Medium": dict(tr="Orta", de="Mittel", fr="Moyen", es="Medio", ja="ふつう", ko="보통"),
+    "Hard": dict(tr="Zor", de="Schwer", fr="Difficile", es="Difícil", ja="むずかしい", ko="어려움"),
+
+    # Street
+    "Lunch %lld": dict(tr="Öğle %lld", de="Mittag %lld", fr="Déjeuner %lld", es="Almuerzo %lld", ja="ランチ %lld", ko="점심 %lld"),
+    "Daily special": dict(tr="Günün menüsü", de="Tagesgericht", fr="Plat du jour", es="Plato del día", ja="本日のおすすめ", ko="오늘의 메뉴"),
+    "Daily done": dict(tr="Bugün tamam", de="Heute erledigt", fr="Fait aujourd'hui", es="Hecho hoy", ja="本日クリア", ko="오늘 완료"),
+    "Harbor Street": dict(tr="Liman Sokağı", de="Hafenstraße", fr="Rue du Port", es="Calle del Puerto", ja="港通り", ko="항구 거리"),
+    "Harbor Street · %lld lunches served": dict(
+        tr="Liman Sokağı · %lld öğle yemeği", de=("Hafenstraße · %lld Mittagessen serviert", "Hafenstraße · %lld Mittagessen serviert"),
+        fr=("Rue du Port · %lld déjeuner servi", "Rue du Port · %lld déjeuners servis"),
+        es=("Calle del Puerto · %lld almuerzo servido", "Calle del Puerto · %lld almuerzos servidos"),
+        ja="港通り · %lld 食ごちそうさま", ko="항구 거리 · 점심 %lld번 대접",
+        en=("Harbor Street · %lld lunch served", "Harbor Street · %lld lunches served")),
+    "Open the counter": dict(tr="Tezgâhı aç", de="Theke öffnen", fr="Ouvrir le comptoir", es="Abrir el mostrador", ja="お店をひらく", ko="가게 열기"),
+    "Back to the counter": dict(tr="Tezgâha dön", de="Zurück an die Theke", fr="Retour au comptoir", es="Volver al mostrador", ja="お店にもどる", ko="가게로 돌아가기"),
+    "Back to the street": dict(tr="Sokağa dön", de="Zurück zur Straße", fr="Retour à la rue", es="Volver a la calle", ja="通りにもどる", ko="거리로 돌아가기"),
+    "%lld hints": dict(tr="%lld ipucu", de=("%lld Tipp", "%lld Tipps"), fr=("%lld indice", "%lld indices"), es=("%lld pista", "%lld pistas"),
+                       ja="ヒント %lld", ko="힌트 %lld개", en=("%lld hint", "%lld hints")),
+    "+%lld hints": dict(tr="+%lld ipucu", de=("+%lld Tipp", "+%lld Tipps"), fr=("+%lld indice", "+%lld indices"), es=("+%lld pista", "+%lld pistas"),
+                        ja="ヒント +%lld", ko="힌트 +%lld개", en=("+%lld hint", "+%lld hints")),
+    "%lld hints left": dict(tr="%lld ipucu kaldı", de=("%lld Tipp übrig", "%lld Tipps übrig"), fr=("%lld indice restant", "%lld indices restants"),
+                            es=("Queda %lld pista", "Quedan %lld pistas"), ja="ヒント残り %lld", ko="힌트 %lld개 남음", en=("%lld hint left", "%lld hints left")),
+    "%lld day streak": dict(tr="%lld günlük seri", de=("%lld Tag in Folge", "%lld Tage in Folge"), fr=("%lld jour d'affilée", "%lld jours d'affilée"),
+                            es=("%lld día seguido", "%lld días seguidos"), ja="%lld 日連続", ko="%lld일 연속", en=("%lld day streak", "%lld day streak")),
+    "Lunch %lld, served, %lld stars": dict(tr="Öğle %1$lld, servis edildi, %2$lld yıldız", de="Mittag %1$lld, serviert, %2$lld Sterne",
+                                           fr="Déjeuner %1$lld, servi, %2$lld étoiles", es="Almuerzo %1$lld, servido, %2$lld estrellas",
+                                           ja="ランチ %1$lld、クリア、星 %2$lld", ko="점심 %1$lld, 완료, 별 %2$lld개"),
+    "Lunch %lld, play": dict(tr="Öğle %lld, oyna", de="Mittag %lld, spielen", fr="Déjeuner %lld, jouer", es="Almuerzo %lld, jugar", ja="ランチ %lld、あそぶ", ko="점심 %lld, 플레이"),
+    "Lunch %lld, not open yet": dict(tr="Öğle %lld, henüz açılmadı", de="Mittag %lld, noch geschlossen", fr="Déjeuner %lld, pas encore ouvert",
+                                     es="Almuerzo %lld, aún no abierto", ja="ランチ %lld、まだ準備中", ko="점심 %lld, 아직 준비 중"),
+    "How to play": dict(tr="Nasıl oynanır", de="So wird gespielt", fr="Comment jouer", es="Cómo jugar", ja="あそびかた", ko="플레이 방법"),
+    "Remove ads": dict(tr="Reklamları kaldır", de="Werbung entfernen", fr="Supprimer les pubs", es="Quitar anuncios", ja="広告を消す", ko="광고 제거"),
+    "Remove ads · %@": dict(tr="Reklamları kaldır · %@", de="Werbung entfernen · %@", fr="Supprimer les pubs · %@", es="Quitar anuncios · %@", ja="広告を消す · %@", ko="광고 제거 · %@"),
+    "Settings": dict(tr="Ayarlar", de="Einstellungen", fr="Réglages", es="Ajustes", ja="設定", ko="설정"),
+    "Done": dict(tr="Bitti", de="Fertig", fr="OK", es="Listo", ja="完了", ko="완료"),
+    "Back": dict(tr="Geri", de="Zurück", fr="Retour", es="Atrás", ja="もどる", ko="뒤로"),
+    "OK": dict(tr="Tamam", de="OK", fr="OK", es="OK", ja="OK", ko="확인"),
+
+    # Game
+    "Undo": dict(tr="Geri al", de="Zurück", fr="Annuler", es="Deshacer", ja="もどす", ko="되돌리기"),
+    "Erase": dict(tr="Sil", de="Löschen", fr="Effacer", es="Borrar", ja="けす", ko="지우기"),
+    "Hint": dict(tr="İpucu", de="Tipp", fr="Indice", es="Pista", ja="ヒント", ko="힌트"),
+    "Time %@": dict(tr="Süre %@", de="Zeit %@", fr="Temps %@", es="Tiempo %@", ja="時間 %@", ko="시간 %@"),
+    "Tap a plate. Every guest wants an exact total, and never the same dish twice.": dict(
+        tr="Bir tabağa dokun. Her misafir tam bir toplam ister, aynı yemeği iki kez asla.",
+        de="Tippe auf einen Teller. Jeder Gast will eine genaue Summe und nie zweimal dasselbe Gericht.",
+        fr="Touchez une assiette. Chaque client veut un total exact, et jamais deux fois le même plat.",
+        es="Toca un plato. Cada cliente quiere un total exacto y nunca el mismo plato dos veces.",
+        ja="お皿をタップ。お客さんはぴったりの合計がほしくて、同じ料理は二度食べません。",
+        ko="접시를 눌러요. 손님마다 정확한 합계를 원하고, 같은 요리는 두 번 먹지 않아요."),
+    "full!": dict(tr="doydu!", de="satt!", fr="rassasié !", es="¡lleno!", ja="まんぷく！", ko="배불러요!"),
+    "too much": dict(tr="fazla", de="zu viel", fr="trop", es="demasiado", ja="多すぎ", ko="너무 많아요"),
+    "%lld to go": dict(tr="%lld kaldı", de="noch %lld", fr="reste %lld", es="faltan %lld", ja="あと %lld", ko="%lld 남음"),
+    "%lld ways": dict(tr="%lld yol", de=("%lld Weg", "%lld Wege"), fr=("%lld façon", "%lld façons"), es=("%lld forma", "%lld formas"),
+                      ja="%lld 通り", ko="%lld가지", en=("%lld way", "%lld ways")),
+    "Notes on": dict(tr="Notlar açık", de="Notizen an", fr="Notes activées", es="Notas activadas", ja="メモ オン", ko="메모 켜짐"),
+    "Notes off": dict(tr="Notlar kapalı", de="Notizen aus", fr="Notes désactivées", es="Notas desactivadas", ja="メモ オフ", ko="메모 꺼짐"),
+    "Everyone's full!": dict(tr="Herkes doydu!", de="Alle sind satt!", fr="Tout le monde est rassasié !", es="¡Todos están llenos!", ja="みんなまんぷく！", ko="모두 배불러요!"),
+    "%lld of 3 stars": dict(tr="3 yıldızdan %lld", de="%lld von 3 Sternen", fr="%lld étoiles sur 3", es="%lld de 3 estrellas", ja="星 %lld / 3", ko="별 3개 중 %lld개"),
+    "time": dict(tr="süre", de="Zeit", fr="temps", es="tiempo", ja="時間", ko="시간"),
+    "new best": dict(tr="yeni rekor", de="neuer Rekord", fr="record", es="récord", ja="自己ベスト", ko="신기록"),
+    "hints": dict(tr="ipucu", de="Tipps", fr="indices", es="pistas", ja="ヒント", ko="힌트"),
+    "slips": dict(tr="hata", de="Fehler", fr="erreurs", es="errores", ja="ミス", ko="실수"),
+    "No hints next time earns another star.": dict(
+        tr="Bir dahakine ipucusuz bitirirsen bir yıldız daha.", de="Ohne Tipps gibt es beim nächsten Mal einen Stern mehr.",
+        fr="Sans indice la prochaine fois, une étoile de plus.", es="Sin pistas la próxima vez, una estrella más.",
+        ja="次はヒントなしで星がもうひとつ。", ko="다음에 힌트 없이 풀면 별 하나 더."),
+    "No wrong digits next time earns another star.": dict(
+        tr="Bir dahakine hatasız bitirirsen bir yıldız daha.", de="Ohne falsche Ziffern gibt es beim nächsten Mal einen Stern mehr.",
+        fr="Sans erreur la prochaine fois, une étoile de plus.", es="Sin errores la próxima vez, una estrella más.",
+        ja="次はミスなしで星がもうひとつ。", ko="다음에 실수 없이 풀면 별 하나 더."),
+    "Next lunch · %lld": dict(tr="Sıradaki öğle · %lld", de="Nächstes Mittag · %lld", fr="Déjeuner suivant · %lld", es="Siguiente almuerzo · %lld", ja="次のランチ · %lld", ko="다음 점심 · %lld"),
+    "Today's leaderboard": dict(tr="Bugünün sıralaması", de="Heutige Bestenliste", fr="Classement du jour", es="Clasificación de hoy", ja="今日のランキング", ko="오늘의 순위"),
+    "Leaderboards": dict(tr="Sıralamalar", de="Bestenlisten", fr="Classements", es="Clasificaciones", ja="ランキング", ko="순위표"),
+    "That plate was wrong. It should be %lld.": dict(
+        tr="O tabak yanlıştı. %lld olmalı.", de="Dieser Teller war falsch. Es muss %lld sein.", fr="Cette assiette était fausse. Il faut %lld.",
+        es="Ese plato estaba mal. Debe ser %lld.", ja="そのお皿はちがいました。正しくは %lld。", ko="그 접시는 틀렸어요. %lld이어야 해요."),
+    "Across, %lld plates make %lld.": dict(
+        tr="Yatayda %1$lld tabak %2$lld eder.", de="Waagrecht ergeben %1$lld Teller %2$lld.", fr="À l'horizontale, %1$lld assiettes font %2$lld.",
+        es="En horizontal, %1$lld platos suman %2$lld.", ja="ヨコは %1$lld 皿で %2$lld。", ko="가로로 접시 %1$lld개가 %2$lld이에요."),
+    "Down, %lld plates make %lld.": dict(
+        tr="Dikeyde %1$lld tabak %2$lld eder.", de="Senkrecht ergeben %1$lld Teller %2$lld.", fr="À la verticale, %1$lld assiettes font %2$lld.",
+        es="En vertical, %1$lld platos suman %2$lld.", ja="タテは %1$lld 皿で %2$lld。", ko="세로로 접시 %1$lld개가 %2$lld이에요."),
+    "Only %lld fits both.": dict(tr="İkisine de yalnızca %lld uyar.", de="Nur %lld passt zu beiden.", fr="Seul %lld convient aux deux.",
+                                 es="Solo %lld sirve para ambos.", ja="両方に合うのは %lld だけ。", ko="둘 다 맞는 건 %lld뿐이에요."),
+    "The guests around this plate rule out every other digit. It has to be %lld.": dict(
+        tr="Bu tabağın etrafındaki misafirler diğer bütün rakamları eliyor. %lld olmak zorunda.",
+        de="Die Gäste um diesen Teller schließen jede andere Ziffer aus. Es muss %lld sein.",
+        fr="Les clients autour de cette assiette excluent tous les autres chiffres. Ce doit être %lld.",
+        es="Los clientes alrededor de este plato descartan cualquier otro dígito. Tiene que ser %lld.",
+        ja="このお皿のまわりのお客さんで、ほかの数字はぜんぶ消えます。%lld しかありません。",
+        ko="이 접시 주변 손님들 때문에 다른 숫자는 모두 안 돼요. %lld이어야 해요."),
+    "Kakuro grid, %lld by %lld": dict(tr="Kakuro tahtası, %1$lld × %2$lld", de="Kakuro-Raster, %1$lld mal %2$lld", fr="Grille de kakuro, %1$lld sur %2$lld",
+                                      es="Cuadrícula de kakuro, %1$lld por %2$lld", ja="カックロ盤 %1$lld × %2$lld", ko="카쿠로 판 %1$lld × %2$lld"),
+    "Otto the otter": dict(tr="Su samuru Otto", de="Otto, der Otter", fr="Otto la loutre", es="Otto la nutria", ja="カワウソのオットー", ko="수달 오토"),
+
+    # Hint shop
+    "Hints": dict(tr="İpuçları", de="Tipps", fr="Indices", es="Pistas", ja="ヒント", ko="힌트"),
+    "You have %lld hints.": dict(tr="%lld ipucun var.", de=("Du hast %lld Tipp.", "Du hast %lld Tipps."), fr=("Vous avez %lld indice.", "Vous avez %lld indices."),
+                                 es=("Tienes %lld pista.", "Tienes %lld pistas."), ja="ヒントは %lld 個。", ko="힌트가 %lld개 있어요.",
+                                 en=("You have %lld hint.", "You have %lld hints.")),
+    "A hint fills one plate and explains why it has to be that digit.": dict(
+        tr="Bir ipucu bir tabağı doldurur ve neden o rakam olması gerektiğini açıklar.",
+        de="Ein Tipp füllt einen Teller und erklärt, warum es genau diese Ziffer sein muss.",
+        fr="Un indice remplit une assiette et explique pourquoi c'est ce chiffre.",
+        es="Una pista llena un plato y explica por qué tiene que ser ese dígito.",
+        ja="ヒントはお皿をひとつうめて、その数字になる理由を教えます。",
+        ko="힌트는 접시 하나를 채우고 왜 그 숫자인지 알려줘요."),
+    "Watch an ad": dict(tr="Reklam izle", de="Werbung ansehen", fr="Regarder une pub", es="Ver un anuncio", ja="広告を見る", ko="광고 보기"),
+    "The ad was closed early, so no hints this time.": dict(
+        tr="Reklam erken kapandı, bu sefer ipucu yok.", de="Die Werbung wurde zu früh geschlossen, diesmal also keine Tipps.",
+        fr="La pub a été fermée trop tôt, pas d'indice cette fois.", es="El anuncio se cerró antes de tiempo, así que esta vez no hay pistas.",
+        ja="広告が途中で閉じられたので、今回はヒントなしです。", ko="광고가 일찍 닫혀서 이번에는 힌트가 없어요."),
+    "No ad is ready right now. Try again in a moment.": dict(
+        tr="Şu an hazır reklam yok. Birazdan tekrar dene.", de="Gerade ist keine Werbung bereit. Versuch es gleich noch einmal.",
+        fr="Aucune pub n'est prête. Réessayez dans un instant.", es="Ahora no hay ningún anuncio listo. Inténtalo en un momento.",
+        ja="いま見られる広告がありません。少ししてからもう一度どうぞ。", ko="지금은 준비된 광고가 없어요. 잠시 후 다시 해 보세요."),
+
+    # No ads
+    "No more ads between puzzles": dict(tr="Bulmacalar arasında artık reklam yok", de="Keine Werbung mehr zwischen den Rätseln",
+                                        fr="Plus de pubs entre les puzzles", es="Sin anuncios entre puzles", ja="パズルの合間の広告をなくす", ko="퍼즐 사이 광고 없애기"),
+    "One purchase, yours for good on every device with this Apple ID. Ads you choose to watch for extra hints stay available.": dict(
+        tr="Tek seferlik satın alma, bu Apple kimliğindeki her cihazda kalıcı. Ekstra ipucu için isteyerek izlediğin reklamlar yine kullanılabilir.",
+        de="Ein Kauf, für immer auf jedem Gerät mit dieser Apple-ID. Werbung, die du für Extra-Tipps ansiehst, bleibt verfügbar.",
+        fr="Un seul achat, valable pour toujours sur chaque appareil de cet identifiant Apple. Les pubs que vous choisissez de regarder pour des indices restent disponibles.",
+        es="Una sola compra, para siempre en todos los dispositivos con este Apple ID. Los anuncios que elijas ver para conseguir pistas siguen disponibles.",
+        ja="一度の購入で、この Apple Account のすべてのデバイスでずっと有効。ヒントのために自分で選んで見る広告はそのまま使えます。",
+        ko="한 번 구매로 이 Apple 계정의 모든 기기에서 계속 적용돼요. 힌트를 받으려고 직접 보는 광고는 그대로 이용할 수 있어요."),
+    "Ads are off.": dict(tr="Reklamlar kapalı.", de="Werbung ist aus.", fr="Les pubs sont désactivées.", es="Los anuncios están desactivados.", ja="広告はオフです。", ko="광고가 꺼졌어요."),
+    "Ads are off on this device.": dict(tr="Bu cihazda reklamlar kapalı.", de="Auf diesem Gerät ist die Werbung aus.", fr="Les pubs sont désactivées sur cet appareil.",
+                                        es="Los anuncios están desactivados en este dispositivo.", ja="この端末では広告はオフです。", ko="이 기기에서는 광고가 꺼졌어요."),
+    "Restore purchase": dict(tr="Satın alımı geri yükle", de="Kauf wiederherstellen", fr="Restaurer l'achat", es="Restaurar compra", ja="購入を復元", ko="구매 복원"),
+    "No purchase to restore for this Apple ID.": dict(tr="Bu Apple kimliği için geri yüklenecek satın alım yok.", de="Für diese Apple-ID gibt es keinen Kauf zum Wiederherstellen.",
+                                                      fr="Aucun achat à restaurer pour cet identifiant Apple.", es="No hay compras que restaurar para este Apple ID.",
+                                                      ja="この Apple Account に復元できる購入はありません。", ko="이 Apple 계정으로 복원할 구매가 없어요."),
+    "The App Store can't be reached right now. Try again in a moment.": dict(
+        tr="App Store'a şu an ulaşılamıyor. Birazdan tekrar dene.", de="Der App Store ist gerade nicht erreichbar. Versuch es gleich noch einmal.",
+        fr="L'App Store est injoignable pour le moment. Réessayez dans un instant.", es="Ahora no se puede conectar con el App Store. Inténtalo en un momento.",
+        ja="いま App Store に接続できません。少ししてからもう一度どうぞ。", ko="지금 App Store에 연결할 수 없어요. 잠시 후 다시 해 보세요."),
+    "The purchase didn't go through. Nothing was charged.": dict(
+        tr="Satın alma tamamlanmadı. Ücret alınmadı.", de="Der Kauf hat nicht geklappt. Es wurde nichts berechnet.",
+        fr="L'achat n'a pas abouti. Rien n'a été facturé.", es="La compra no se completó. No se ha cobrado nada.",
+        ja="購入できませんでした。請求はされていません。", ko="구매가 완료되지 않았어요. 결제되지 않았어요."),
+
+    # Settings
+    "Show wrong digits in red": dict(tr="Yanlış rakamları kırmızı göster", de="Falsche Ziffern rot anzeigen", fr="Afficher les chiffres faux en rouge",
+                                     es="Mostrar dígitos incorrectos en rojo", ja="まちがった数字を赤で表示", ko="틀린 숫자를 빨간색으로 표시"),
+    "Off: only repeats and wrong sums are marked, as on paper.": dict(
+        tr="Kapalı: kâğıttaki gibi yalnızca tekrarlar ve yanlış toplamlar işaretlenir.",
+        de="Aus: Nur Wiederholungen und falsche Summen werden markiert, wie auf Papier.",
+        fr="Désactivé : seuls les doublons et les sommes fausses sont signalés, comme sur papier.",
+        es="Desactivado: solo se marcan repeticiones y sumas incorrectas, como en papel.",
+        ja="オフ：紙と同じく、重複と合計ちがいだけを表示します。", ko="끄기: 종이처럼 중복과 틀린 합계만 표시해요."),
+    "Ad privacy choices": dict(tr="Reklam gizlilik seçenekleri", de="Werbe-Datenschutz", fr="Choix de confidentialité des pubs",
+                               es="Opciones de privacidad de anuncios", ja="広告のプライバシー設定", ko="광고 개인정보 선택"),
+    "Version": dict(tr="Sürüm", de="Version", fr="Version", es="Versión", ja="バージョン", ko="버전"),
+    "Ad tracking": dict(tr="Reklam takibi", de="Werbe-Tracking", fr="Suivi publicitaire", es="Seguimiento de anuncios", ja="広告トラッキング", ko="광고 추적"),
+    "You can change tracking for this app in iOS Settings, under Privacy & Security, Tracking.": dict(
+        tr="Bu uygulamanın takip iznini iOS Ayarlar'da, Gizlilik ve Güvenlik > Takip bölümünden değiştirebilirsin.",
+        de="Du kannst das Tracking für diese App in den iOS-Einstellungen unter Datenschutz & Sicherheit > Tracking ändern.",
+        fr="Vous pouvez modifier le suivi de cette app dans Réglages iOS, Confidentialité et sécurité > Suivi.",
+        es="Puedes cambiar el seguimiento de esta app en Ajustes de iOS, en Privacidad y seguridad > Seguimiento.",
+        ja="このアプリのトラッキングは、iOS の設定の「プライバシーとセキュリティ」>「トラッキング」で変更できます。",
+        ko="이 앱의 추적 설정은 iOS 설정의 개인정보 보호 및 보안 > 추적에서 바꿀 수 있어요."),
+
+    # How to play
+    "Put a digit from 1 to 9 on every plate.": dict(tr="Her tabağa 1'den 9'a bir rakam koy.", de="Leg auf jeden Teller eine Ziffer von 1 bis 9.",
+                                                    fr="Mettez un chiffre de 1 à 9 sur chaque assiette.", es="Pon un dígito del 1 al 9 en cada plato.",
+                                                    ja="すべてのお皿に 1〜9 の数字をひとつ置きます。", ko="모든 접시에 1부터 9까지 숫자를 하나씩 놓아요."),
+    "Each guest wants the plates in front of them to add up to their number: across for the guest on the left, down for the guest above.": dict(
+        tr="Her misafir önündeki tabakların toplamının kendi sayısı olmasını ister: soldaki misafir için yatay, üstteki için dikey.",
+        de="Jeder Gast will, dass die Teller vor ihm seine Zahl ergeben: waagrecht für den Gast links, senkrecht für den Gast oben.",
+        fr="Chaque client veut que les assiettes devant lui fassent son nombre : à l'horizontale pour le client de gauche, à la verticale pour celui du dessus.",
+        es="Cada cliente quiere que los platos frente a él sumen su número: en horizontal para el de la izquierda, en vertical para el de arriba.",
+        ja="お客さんは、目の前のお皿の合計が自分の数字になってほしい。左のお客さんはヨコ、上のお客さんはタテ。",
+        ko="손님은 앞에 놓인 접시의 합이 자기 숫자가 되길 원해요. 왼쪽 손님은 가로, 위쪽 손님은 세로."),
+    "No guest takes the same dish twice. 4 from two plates is 1 + 3, never 2 + 2.": dict(
+        tr="Hiçbir misafir aynı yemeği iki kez almaz. İki tabaktan 4, 1 + 3'tür; asla 2 + 2 değil.",
+        de="Kein Gast nimmt dasselbe Gericht zweimal. 4 aus zwei Tellern ist 1 + 3, nie 2 + 2.",
+        fr="Aucun client ne prend deux fois le même plat. 4 en deux assiettes, c'est 1 + 3, jamais 2 + 2.",
+        es="Ningún cliente repite plato. 4 en dos platos es 1 + 3, nunca 2 + 2.",
+        ja="同じ料理は二度とりません。2 皿で 4 なら 1 + 3。2 + 2 はだめ。",
+        ko="같은 요리는 두 번 먹지 않아요. 접시 두 개로 4는 1 + 3, 2 + 2는 안 돼요."),
+    "Tap a plate and Otto tells you what its two guests still need. Bright keys still fit.": dict(
+        tr="Bir tabağa dokun, Otto iki misafirinin daha neye ihtiyacı olduğunu söylesin. Parlak tuşlar hâlâ uyar.",
+        de="Tippe auf einen Teller und Otto sagt dir, was seine zwei Gäste noch brauchen. Helle Tasten passen noch.",
+        fr="Touchez une assiette et Otto vous dit ce qu'il manque à ses deux clients. Les touches claires conviennent encore.",
+        es="Toca un plato y Otto te dice qué les falta a sus dos clientes. Las teclas brillantes todavía encajan.",
+        ja="お皿をタップすると、オットーが 2 人のお客さんにあと何が必要か教えてくれます。明るいキーはまだ使えます。",
+        ko="접시를 누르면 오토가 두 손님에게 무엇이 더 필요한지 알려줘요. 밝은 키는 아직 들어갈 수 있어요."),
+    "Stuck? A hint fills one plate and tells you why it has to be that digit.": dict(
+        tr="Takıldın mı? Bir ipucu bir tabağı doldurur ve neden o rakam olduğunu söyler.",
+        de="Festgefahren? Ein Tipp füllt einen Teller und sagt dir, warum es diese Ziffer sein muss.",
+        fr="Bloqué ? Un indice remplit une assiette et vous dit pourquoi c'est ce chiffre.",
+        es="¿Atascado? Una pista llena un plato y te dice por qué tiene que ser ese dígito.",
+        ja="こまったら？ヒントがお皿をひとつうめて、その数字になる理由を教えます。",
+        ko="막혔나요? 힌트가 접시 하나를 채우고 왜 그 숫자인지 알려줘요."),
+}
+
+TRACKING = dict(
+    en="This lets ads suit you better. If you say no, you still get ads, just less personal ones, and every puzzle stays free.",
+    tr="Bu, reklamların sana daha uygun olmasını sağlar. İzin vermezsen reklamlar yine gösterilir, yalnızca daha az kişiseldir; bütün bulmacalar ücretsiz kalır.",
+    de="Damit passt die Werbung besser zu dir. Wenn du ablehnst, siehst du trotzdem Werbung, nur weniger persönliche, und alle Rätsel bleiben kostenlos.",
+    fr="Cela rend les pubs plus adaptées. Si vous refusez, vous verrez toujours des pubs, simplement moins personnalisées, et tous les puzzles restent gratuits.",
+    es="Así los anuncios se ajustan mejor a ti. Si dices que no, seguirás viendo anuncios, solo que menos personalizados, y todos los puzles seguirán siendo gratis.",
+    ja="広告をあなたに合ったものにするために使います。許可しなくても広告は表示されますが、あまり個人に合わせたものではなくなります。パズルはすべて無料のままです。",
+    ko="광고를 더 잘 맞추는 데 사용해요. 거부해도 광고는 나오지만 덜 개인화되고, 모든 퍼즐은 계속 무료예요.",
+)
+
+
+def unit(text):
+    return {"stringUnit": {"state": "translated", "value": text}}
+
+
+def entry(value):
+    if isinstance(value, tuple):
+        one, other = value
+        return {"variations": {"plural": {"one": unit(one), "other": unit(other)}}}
+    return unit(value)
+
+
+def main():
+    root = os.path.join(os.path.dirname(__file__), "..", "Kakuro")
+    strings = {}
+    for key in sorted(S):
+        langs = S[key]
+        missing = [lang for lang in LANGS if lang not in langs]
+        assert not missing, (key, missing)
+        locs = {lang: entry(langs[lang]) for lang in LANGS}
+        if "en" in langs:
+            locs["en"] = entry(langs["en"])
+        strings[key] = {"localizations": locs}
+    with open(os.path.join(root, "Localizable.xcstrings"), "w", encoding="utf-8") as f:
+        json.dump({"sourceLanguage": "en", "strings": strings, "version": "1.0"}, f, ensure_ascii=False, indent=2)
+    info = {"NSUserTrackingUsageDescription": {"extractionState": "manual",
+            "localizations": {lang: unit(TRACKING[lang]) for lang in ["en"] + LANGS}}}
+    with open(os.path.join(root, "InfoPlist.xcstrings"), "w", encoding="utf-8") as f:
+        json.dump({"sourceLanguage": "en", "strings": info, "version": "1.0"}, f, ensure_ascii=False, indent=2)
+    print(len(strings), "strings,", len(LANGS), "languages")
+
+
+if __name__ == "__main__":
+    main()

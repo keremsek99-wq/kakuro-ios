@@ -1,0 +1,155 @@
+import SwiftUI
+
+/// The counter: cream plates to fill, and brown tiles where the guests wait with their totals.
+struct BoardView: View {
+    let board: Board
+    let selected: Int?
+    let showMistakes: Bool
+    let onTap: (Int) -> Void
+
+    /// Gaps and the tile's bottom edge, as fractions of a tile's side.
+    private static let gapX: CGFloat = 0.10
+    private static let gapY: CGFloat = 0.18
+    private static let lip: CGFloat = 0.08
+
+    var body: some View {
+        let puzzle = board.puzzle
+        let cols = CGFloat(puzzle.cols)
+        let rows = CGFloat(puzzle.rows)
+        let unitsWide = cols + BoardView.gapX * (cols - 1)
+        let unitsTall = rows + BoardView.gapY * (rows - 1) + BoardView.lip
+        GeometryReader { proxy in
+            let side = min(proxy.size.width / unitsWide, proxy.size.height / unitsTall)
+            let stepX = side * (1 + BoardView.gapX)
+            let stepY = side * (1 + BoardView.gapY)
+            let conflicts = board.conflicts()
+            let highlighted = highlightedCells()
+            Canvas { context, _ in
+                for cell in 0..<puzzle.cellCount {
+                    let rect = CGRect(x: CGFloat(puzzle.col(of: cell)) * stepX,
+                                      y: CGFloat(puzzle.row(of: cell)) * stepY,
+                                      width: side, height: side)
+                    if puzzle.white[cell] {
+                        drawPlate(cell, in: rect, side: side, context: &context,
+                                  highlighted: highlighted, conflicts: conflicts)
+                    } else {
+                        drawGuests(cell, in: rect, side: side, context: &context)
+                    }
+                }
+            }
+            .frame(width: side * unitsWide, height: side * unitsTall)
+            .contentShape(Rectangle())
+            .gesture(SpatialTapGesture().onEnded { value in
+                let col = Int(value.location.x / stepX)
+                let row = Int(value.location.y / stepY)
+                guard row >= 0, row < puzzle.rows, col >= 0, col < puzzle.cols else { return }
+                let cell = row * puzzle.cols + col
+                if puzzle.white[cell] { onTap(cell) }
+            })
+            .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+        }
+        .aspectRatio(unitsWide / unitsTall, contentMode: .fit)
+        .accessibilityElement()
+        .accessibilityLabel(Text("Kakuro grid, \(puzzle.rows - 1) by \(puzzle.cols - 1)"))
+    }
+
+    private func highlightedCells() -> Set<Int> {
+        guard let selected else { return [] }
+        var out = Set<Int>()
+        for run in board.puzzle.runs(through: selected) { out.formUnion(run.cells) }
+        return out
+    }
+
+    private func tile(_ rect: CGRect, side: CGFloat, fill: Color, edge: Color, context: inout GraphicsContext) {
+        let radius = side * 0.2
+        let under = rect.offsetBy(dx: 0, dy: side * BoardView.lip)
+        context.fill(Path(roundedRect: under, cornerRadius: radius), with: .color(edge))
+        context.fill(Path(roundedRect: rect, cornerRadius: radius), with: .color(fill))
+    }
+
+    private func drawPlate(_ cell: Int, in rect: CGRect, side: CGFloat, context: inout GraphicsContext,
+                           highlighted: Set<Int>, conflicts: Set<Int>) {
+        let fill = highlighted.contains(cell) ? Theme.runTint : Theme.cream
+        tile(rect, side: side, fill: fill, edge: Theme.creamEdge, context: &context)
+        if cell == selected {
+            let inset = rect.insetBy(dx: 1.5, dy: 1.5)
+            context.stroke(Path(roundedRect: inset, cornerRadius: side * 0.2), with: .color(Theme.coral), lineWidth: 3)
+        }
+
+        let value = board.values[cell]
+        if value != 0 {
+            let color: Color
+            if board.hinted.contains(cell) {
+                color = Theme.hinted
+            } else if conflicts.contains(cell) || (showMistakes && board.isWrong(cell)) {
+                color = Theme.wrong
+            } else {
+                color = Theme.dark
+            }
+            let text = Text("\(value)")
+                .font(.system(size: side * 0.6, weight: .heavy, design: .rounded))
+                .foregroundColor(color)
+            context.draw(text, at: CGPoint(x: rect.midX, y: rect.midY))
+            return
+        }
+        let notes = board.notes[cell]
+        guard notes != 0 else { return }
+        for digit in Digits.list(notes) {
+            let col = CGFloat((digit - 1) % 3)
+            let row = CGFloat((digit - 1) / 3)
+            let point = CGPoint(x: rect.minX + side * (0.22 + 0.28 * col),
+                                y: rect.minY + side * (0.22 + 0.28 * row))
+            let text = Text("\(digit)")
+                .font(.system(size: side * 0.22, weight: .bold, design: .rounded))
+                .foregroundColor(Theme.soft)
+            context.draw(text, at: point)
+        }
+    }
+
+    /// A brown tile with up to two guests: one for the run to its right, one for the run below.
+    private func drawGuests(_ cell: Int, in rect: CGRect, side: CGFloat, context: inout GraphicsContext) {
+        let puzzle = board.puzzle
+        let across = puzzle.runs.firstIndex { $0.across && $0.clueCell == cell }
+        let down = puzzle.runs.firstIndex { !$0.across && $0.clueCell == cell }
+        guard across != nil || down != nil else { return }
+        tile(rect, side: side, fill: Theme.brown, edge: Theme.brownEdge, context: &context)
+        if across != nil, down != nil {
+            var diagonal = Path()
+            diagonal.move(to: CGPoint(x: rect.minX + side * 0.14, y: rect.minY + side * 0.14))
+            diagonal.addLine(to: CGPoint(x: rect.maxX - side * 0.14, y: rect.maxY - side * 0.14))
+            context.stroke(diagonal, with: .color(Theme.cream.opacity(0.3)), lineWidth: 1.5)
+        }
+        // On big grids the tiles are too small for a face: the number takes the room.
+        let compact = side < 38
+        if let across {
+            drawGuest(run: across, faceAt: CGPoint(x: rect.minX + side * 0.36, y: rect.minY + side * 0.27),
+                      numberAt: CGPoint(x: rect.minX + side * (compact ? 0.66 : 0.74), y: rect.minY + side * (compact ? 0.30 : 0.27)),
+                      side: side, compact: compact, context: &context)
+        }
+        if let down {
+            drawGuest(run: down, faceAt: CGPoint(x: rect.minX + side * 0.22, y: rect.minY + side * 0.74),
+                      numberAt: CGPoint(x: rect.minX + side * (compact ? 0.34 : 0.60), y: rect.minY + side * (compact ? 0.70 : 0.74)),
+                      side: side, compact: compact, context: &context)
+        }
+    }
+
+    private func drawGuest(run index: Int, faceAt: CGPoint, numberAt: CGPoint, side: CGFloat,
+                           compact: Bool, context: inout GraphicsContext) {
+        let run = board.puzzle.runs[index]
+        let full = board.isSatisfied(run)
+        let mood: Guest.Mood = full ? .full : (board.isBroken(run) ? .upset : .hungry)
+        if !compact {
+            Guest.draw(in: &context, center: faceAt, radius: side * 0.17,
+                       fur: Theme.fur[index % Theme.fur.count], mood: mood)
+        }
+        if full {
+            let tag = CGRect(x: numberAt.x - side * 0.2, y: numberAt.y - side * 0.17,
+                             width: side * 0.4, height: side * 0.34)
+            context.fill(Path(roundedRect: tag, cornerRadius: side * 0.1), with: .color(Theme.yellow))
+        }
+        let text = Text("\(run.sum)")
+            .font(.system(size: side * (compact ? 0.34 : 0.29), weight: .heavy, design: .rounded))
+            .foregroundColor(full ? Theme.dark : (mood == .upset ? Theme.yellow : Theme.cream))
+        context.draw(text, at: numberAt)
+    }
+}
