@@ -67,6 +67,8 @@ S = {
         es="Toca un plato. Cada cliente quiere un total exacto y nunca el mismo plato dos veces.",
         ja="お皿をタップ。お客さんはぴったりの合計がほしくて、同じ料理は二度食べません。",
         ko="접시를 눌러요. 손님마다 정확한 합계를 원하고, 같은 요리는 두 번 먹지 않아요."),
+    "%lld plates": dict(tr="%lld tabakta", de=("in %lld Teller", "in %lld Tellern"), fr=("en %lld assiette", "en %lld assiettes"),
+                        es=("en %lld plato", "en %lld platos"), ja="%lld 皿で", ko="접시 %lld개", en=("in %lld plate", "in %lld plates")),
     "full!": dict(tr="doydu!", de="satt!", fr="rassasié !", es="¡lleno!", ja="まんぷく！", ko="배불러요!"),
     "too much": dict(tr="fazla", de="zu viel", fr="trop", es="demasiado", ja="多すぎ", ko="너무 많아요"),
     "%lld to go": dict(tr="%lld kaldı", de="noch %lld", fr="reste %lld", es="faltan %lld", ja="あと %lld", ko="%lld 남음"),

@@ -63,9 +63,9 @@ struct GameView: View {
                                   hintMessage = nil
                               },
                               onHold: autoNotes)
-                    .padding(.horizontal, 12)
-                    .padding(.top, 14)
-                    .padding(.bottom, 12)
+                    .padding(.horizontal, board.puzzle.cols >= 8 ? 6 : 12)
+                    .padding(.top, board.puzzle.cols >= 8 ? 10 : 14)
+                    .padding(.bottom, board.puzzle.cols >= 8 ? 8 : 12)
                     .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.teal))
                     .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.tealEdge).offset(y: 6))
                     .padding(.bottom, 6)
@@ -73,7 +73,7 @@ struct GameView: View {
                     actions
                     keypad
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, board.puzzle.cols >= 8 ? 10 : 18)
                 .padding(.top, 8)
                 .padding(.bottom, 8)
             }
@@ -173,8 +173,11 @@ struct GameView: View {
         let combos = board.combos(for: run)
         let left = board.remaining(run)
         let status: String
+        let started = run.cells.contains { board.values[$0] != 0 }
         if board.isSatisfied(run) {
             status = String(localized: "full!")
+        } else if !started {
+            status = String(localized: "\(run.cells.count) plates")
         } else if left < 0 || combos.isEmpty {
             status = String(localized: "too much")
         } else {

@@ -12,21 +12,22 @@ struct BoardView: View {
     @State private var pressCell: Int?
     @State private var held = false
 
-    /// Gaps and the tile's bottom edge, as fractions of a tile's side.
-    private static let gapX: CGFloat = 0.10
-    private static let gapY: CGFloat = 0.18
+    /// Gaps and the tile's bottom edge, as fractions of a tile's side. Big grids get
+    /// tighter gaps so the plates themselves stay as large as possible.
+    private var gapX: CGFloat { board.puzzle.cols >= 8 ? 0.06 : 0.10 }
+    private var gapY: CGFloat { board.puzzle.cols >= 8 ? 0.12 : 0.18 }
     private static let lip: CGFloat = 0.08
 
     var body: some View {
         let puzzle = board.puzzle
         let cols = CGFloat(puzzle.cols)
         let rows = CGFloat(puzzle.rows)
-        let unitsWide = cols + BoardView.gapX * (cols - 1)
-        let unitsTall = rows + BoardView.gapY * (rows - 1) + BoardView.lip
+        let unitsWide = cols + gapX * (cols - 1)
+        let unitsTall = rows + gapY * (rows - 1) + BoardView.lip
         GeometryReader { proxy in
             let side = min(proxy.size.width / unitsWide, proxy.size.height / unitsTall)
-            let stepX = side * (1 + BoardView.gapX)
-            let stepY = side * (1 + BoardView.gapY)
+            let stepX = side * (1 + gapX)
+            let stepY = side * (1 + gapY)
             let conflicts = board.conflicts()
             let highlighted = highlightedCells()
             Canvas { context, _ in
