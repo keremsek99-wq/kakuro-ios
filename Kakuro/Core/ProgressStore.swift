@@ -116,6 +116,8 @@ final class ProgressStore: ObservableObject {
 
     func stars(for id: String) -> Int { state.stars[id] ?? 0 }
 
+    var totalStars: Int { state.stars.values.reduce(0, +) }
+
     /// Keeps the best result for a puzzle.
     func recordStars(_ stars: Int, for id: String) {
         guard stars > (state.stars[id] ?? 0) else { return }

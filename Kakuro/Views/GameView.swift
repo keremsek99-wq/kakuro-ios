@@ -311,6 +311,10 @@ struct GameView: View {
                         Button(String(localized: "Next lunch · \(number + 1)")) { next(after: number) }
                             .buttonStyle(PrimaryButtonStyle())
                     }
+                    if case .daily = mode {
+                        Button(String(localized: "Today's leaderboard")) { GameCenter.shared.showDailyBoard() }
+                            .buttonStyle(PrimaryButtonStyle())
+                    }
                     if offerNoAds, !store.noAds {
                         Button(store.removeAdsTitle) { showNoAds = true }
                             .font(Theme.body(16, weight: .bold))
@@ -436,6 +440,8 @@ struct GameView: View {
                                  streak: progress.dailyStreak())
         }
         progress.recordStars(earnedStars, for: puzzle.id)
+        if case .daily = mode { GameCenter.shared.submitDaily(seconds: seconds, hints: hintsUsed) }
+        GameCenter.shared.submitTotals()
         if NoAdsOffer.isDue, !store.noAds {
             offerNoAds = true
             NoAdsOffer.markOffered()

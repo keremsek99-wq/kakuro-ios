@@ -16,7 +16,11 @@ struct KakuroApp: App {
                 .environmentObject(progress)
                 .environmentObject(store)
                 .preferredColorScheme(.light)
-                .onAppear { store.attach(progress) }
+                .onAppear {
+                    store.attach(progress)
+                    GameCenter.shared.attach(progress)
+                    GameCenter.shared.authenticate()
+                }
                 .onChange(of: scenePhase) { _, phase in
                     // A launch that asked before the app was active retries once it is.
                     if phase == .active { Ads.shared.prepareIfNeeded() }

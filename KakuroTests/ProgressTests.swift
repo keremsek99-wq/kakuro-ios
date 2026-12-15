@@ -104,6 +104,19 @@ final class ProgressTests: XCTestCase {
         XCTAssertEqual(store.stars(for: "L-1"), 0)
     }
 
+    func testDailyScore() {
+        XCTAssertEqual(GameCenter.dailyScore(seconds: 100, hints: 0), 100)
+        XCTAssertEqual(GameCenter.dailyScore(seconds: 100, hints: 2), 160)
+        XCTAssertEqual(GameCenter.dailyScore(seconds: 0, hints: 0), 1)
+    }
+
+    func testTotalStars() {
+        let (store, _) = fresh()
+        store.recordStars(3, for: "L-1")
+        store.recordStars(2, for: "L-2")
+        XCTAssertEqual(store.totalStars, 5)
+    }
+
     func testAdPolicy() {
         XCTAssertFalse(AdPolicy.interstitialAllowed(level: 5, noAds: false, secondsSinceLast: 999, levelsSinceLast: 9))
         XCTAssertTrue(AdPolicy.interstitialAllowed(level: 6, noAds: false, secondsSinceLast: 150, levelsSinceLast: 1))

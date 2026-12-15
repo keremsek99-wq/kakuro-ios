@@ -31,8 +31,8 @@ struct HomeView: View {
 
     /// Where the street's stops sit, as fractions of the map. The third one is the current lunch.
     private static let stops: [CGPoint] = [
-        CGPoint(x: 0.18, y: 0.93), CGPoint(x: 0.49, y: 0.81), CGPoint(x: 0.76, y: 0.65),
-        CGPoint(x: 0.53, y: 0.48), CGPoint(x: 0.25, y: 0.34), CGPoint(x: 0.56, y: 0.20), CGPoint(x: 0.86, y: 0.09)
+        CGPoint(x: 0.18, y: 0.92), CGPoint(x: 0.49, y: 0.81), CGPoint(x: 0.76, y: 0.67),
+        CGPoint(x: 0.53, y: 0.52), CGPoint(x: 0.25, y: 0.40), CGPoint(x: 0.55, y: 0.28), CGPoint(x: 0.84, y: 0.19)
     ]
 
     var body: some View {

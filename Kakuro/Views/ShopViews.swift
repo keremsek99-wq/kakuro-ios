@@ -15,7 +15,7 @@ struct HintShopView: View {
                     Text("You have \(progress.state.hints) hints.")
                         .font(Theme.body(17))
                         .foregroundStyle(Theme.ink)
-                    Text("A hint fills one cell and explains why it has to be that digit.")
+                    Text("A hint fills one plate and explains why it has to be that digit.")
                         .font(Theme.body(15))
                         .foregroundStyle(Theme.inkSoft)
 
@@ -166,6 +166,9 @@ struct SettingsView: View {
                         set: { progress.setShowMistakes($0) }))
                 } footer: {
                     Text("Off: only repeats and wrong sums are marked, as on paper.")
+                }
+                Section {
+                    Button("Leaderboards") { GameCenter.shared.showLeaderboards() }
                 }
                 Section {
                     Button("Restore purchase") {

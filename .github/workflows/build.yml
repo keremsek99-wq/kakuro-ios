@@ -116,6 +116,9 @@ jobs:
           shot 11-howto 6 -seedState empty -screen howto
           shot 12-settings 6 -seedState sample -screen settings
           shot 13-level-selected 6 -seedState sample -screen level -level 37 -demoSelect YES
+          shot 14-level-tr 6 -seedState sample -screen level -level 37 -demoSelect YES -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 15-home-ja 6 -seedState sample -screen home -AppleLanguages "(ja)" -AppleLocale ja_JP
+          shot 16-solved-de 6 -seedState sample -screen solved -level 37 -AppleLanguages "(de)" -AppleLocale de_DE
 
       - name: Publish screenshots to ci-screenshots branch
         if: success()

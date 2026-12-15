@@ -4,6 +4,8 @@ options:
   developmentLanguage: en
   deploymentTarget:
     iOS: "17.0"
+  # Languages shipped in Localizable.xcstrings (pipeline/strings.py).
+  knownRegions: [en, tr, de, fr, es, ja, ko]
 packages:
   GoogleMobileAds:
     url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git

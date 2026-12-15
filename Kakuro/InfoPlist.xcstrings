@@ -1,0 +1,53 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSUserTrackingUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This lets ads suit you better. If you say no, you still get ads, just less personal ones, and every puzzle stays free."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu, reklamların sana daha uygun olmasını sağlar. İzin vermezsen reklamlar yine gösterilir, yalnızca daha az kişiseldir; bütün bulmacalar ücretsiz kalır."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit passt die Werbung besser zu dir. Wenn du ablehnst, siehst du trotzdem Werbung, nur weniger persönliche, und alle Rätsel bleiben kostenlos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cela rend les pubs plus adaptées. Si vous refusez, vous verrez toujours des pubs, simplement moins personnalisées, et tous les puzzles restent gratuits."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Así los anuncios se ajustan mejor a ti. Si dices que no, seguirás viendo anuncios, solo que menos personalizados, y todos los puzles seguirán siendo gratis."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告をあなたに合ったものにするために使います。許可しなくても広告は表示されますが、あまり個人に合わせたものではなくなります。パズルはすべて無料のままです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "광고를 더 잘 맞추는 데 사용해요. 거부해도 광고는 나오지만 덜 개인화되고, 모든 퍼즐은 계속 무료예요."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
