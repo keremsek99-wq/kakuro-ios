@@ -164,11 +164,13 @@ struct SettingsView: View {
                     Toggle("Show wrong digits in red", isOn: Binding(
                         get: { progress.state.showMistakes },
                         set: { progress.setShowMistakes($0) }))
+                } footer: {
+                    Text("Off: only repeats and wrong sums are marked, as on paper.")
+                }
+                Section {
                     Toggle("Jump to the next plate", isOn: Binding(
                         get: { progress.state.autoAdvance },
                         set: { progress.setAutoAdvance($0) }))
-                } footer: {
-                    Text("Off: only repeats and wrong sums are marked, as on paper.")
                 }
                 Section {
                     Button("Leaderboards") { GameCenter.shared.showLeaderboards() }

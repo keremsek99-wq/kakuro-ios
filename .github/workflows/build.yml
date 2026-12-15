@@ -127,7 +127,7 @@ jobs:
             xcrun simctl bootstatus "$UDID" -b
             xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Kakuro.app
             shot 17-small-home 8 -seedState sample -screen home
-            shot 18-small-level 6 -seedState sample -screen level -level 121 -demoSelect YES
+            shot 18-small-level 12 -seedState sample -screen level -level 121 -demoSelect YES
             UDID=$UDID_MAIN
           fi
 
