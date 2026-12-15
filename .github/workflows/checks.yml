@@ -1,0 +1,28 @@
+name: checks
+
+# Puzzle pack validation (Linux, cheap). Every bundled puzzle is re-proven to have
+# exactly one solution, and a few are re-derived to catch generator drift.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate bundled puzzle packs
+        run: python pipeline/check_packs.py
