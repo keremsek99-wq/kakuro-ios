@@ -1,6 +1,7 @@
 """Check or submit the editable App Store version.
 
-usage: asc_release.py check | asc_release.py submit
+usage: asc_release.py check | fill | submit
+fill   : writes the store texts, URLs, category, age rating answers and review details below.
 check  : prints what App Review needs and what is missing. Changes nothing.
 submit : attaches the newest processed build of this version, queues the in-app purchases
          that are ready, and submits the version for review.
@@ -39,6 +40,74 @@ def need(cond, what):
     if not cond:
         missing.append(what)
 
+PAGES = "https://keremsek99-wq.github.io/kakuro-ios"
+DESCRIPTION = """Otto runs a tiny lunch counter on Harbor Street, and his guests are very particular about numbers.
+
+Otto's Counter is Kakuro, the cross-sum puzzle, served the cozy way. Every guest wants an exact total. Fill the plates with the digits 1 to 9 so each guest gets precisely what they ordered, and never serve one guest the same digit twice.
+
+WHY YOU'LL STAY FOR SECONDS
+• 600 lunches, from 5×5 warm-ups to busy 8×8 counters
+• Every lunch has exactly one answer and can be solved by logic alone. No guessing, ever.
+• A new daily special every day, with a streak and a Game Center leaderboard
+• Stuck? Otto explains why a digit has to go where it goes, instead of just filling it in
+• Notes, undo, and a hold-to-note shortcut that pencils in every digit that still fits
+• Twelve regulars join the counter as you play, each with their own take on lunch
+• Gentle sounds and haptics you can switch off, and VoiceOver support
+
+PLAY YOUR WAY
+Free to play with ads. A one-time purchase removes ads for good. Extra hints are available as one-time purchases too."""
+KEYWORDS = "cross sums,number puzzle,sudoku,math,logic,brain,daily puzzle,cozy,otter,sums,calm,numbers"
+PROMO = "A new daily special every day. Feed the guests, keep your streak."
+SUBTITLE = "Cozy number puzzles"
+COPYRIGHT = "2026 Kerem Şekerci"
+NOTES = ("No sign-in needed. The free version shows an interstitial ad after Lunch 6 and offers rewarded ads for hints. "
+         "In-app purchases: No ads (non-consumable), 20 hints and 60 hints (consumable), under Hints and Settings > No ads. "
+         "Restore purchase is in Settings.")
+BOOL_KEYS = {"advertising", "gambling", "healthOrWellnessTopics", "lootBox", "messagingAndChat", "parentalControls",
+             "ageAssurance", "unrestrictedWebAccess", "userGeneratedContent", "seventeenPlus"}
+LEAVE = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl"}
+
+
+def fill(app, v, info):
+    def show(label, r):
+        print(("ok   " if not (isinstance(r, dict) and r.get("error")) else "FAIL ") + label)
+    show("copyright", call("PATCH", f'/v1/appStoreVersions/{v["id"]}', json={"data": {"type": "appStoreVersions", "id": v["id"], "attributes": {"copyright": COPYRIGHT}}}))
+    for loc in call("GET", f'/v1/appStoreVersions/{v["id"]}/appStoreVersionLocalizations', params={"limit": 50})["data"]:
+        if loc["attributes"]["locale"] != "en-US":
+            continue
+        show("en-US texts and URLs", call("PATCH", f'/v1/appStoreVersionLocalizations/{loc["id"]}', json={"data": {"type": "appStoreVersionLocalizations", "id": loc["id"],
+             "attributes": {"description": DESCRIPTION, "keywords": KEYWORDS, "promotionalText": PROMO,
+                            "supportUrl": f"{PAGES}/support.html", "marketingUrl": f"{PAGES}/"}}}))
+    show("category Games > Puzzle, Board", call("PATCH", f'/v1/appInfos/{info["id"]}', json={"data": {"type": "appInfos", "id": info["id"], "relationships": {
+         "primaryCategory": {"data": {"type": "appCategories", "id": "GAMES"}},
+         "primarySubcategoryOne": {"data": {"type": "appCategories", "id": "GAMES_PUZZLE"}},
+         "primarySubcategoryTwo": {"data": {"type": "appCategories", "id": "GAMES_BOARD"}}}}}))
+    for loc in call("GET", f'/v1/appInfos/{info["id"]}/appInfoLocalizations')["data"]:
+        if loc["attributes"]["locale"] != "en-US":
+            continue
+        show("subtitle and privacy URL", call("PATCH", f'/v1/appInfoLocalizations/{loc["id"]}', json={"data": {"type": "appInfoLocalizations", "id": loc["id"],
+             "attributes": {"subtitle": SUBTITLE, "privacyPolicyUrl": f"{PAGES}/privacy.html"}}}))
+    age = call("GET", f'/v1/appInfos/{info["id"]}/ageRatingDeclaration', ok404=True)
+    if age and age.get("data"):
+        attrs = {}
+        for k, val in age["data"]["attributes"].items():
+            if val is None and k not in LEAVE:
+                attrs[k] = (k == "advertising") if k in BOOL_KEYS else "NONE"
+        if attrs:
+            show("age rating answers " + ", ".join(f"{k}={x}" for k, x in attrs.items()), call("PATCH", f'/v1/ageRatingDeclarations/{age["data"]["id"]}',
+                 json={"data": {"type": "ageRatingDeclarations", "id": age["data"]["id"], "attributes": attrs}}))
+    show("content rights", call("PATCH", f"/v1/apps/{app}", json={"data": {"type": "apps", "id": app, "attributes": {"contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"}}}))
+    contact = {k: os.environ.get(e, "").strip() for k, e in (("contactFirstName", "REVIEW_FIRST"), ("contactLastName", "REVIEW_LAST"),
+                                                              ("contactPhone", "REVIEW_PHONE"), ("contactEmail", "REVIEW_EMAIL"))}
+    attrs = {"notes": NOTES, "demoAccountRequired": False, **{k: x for k, x in contact.items() if x}}
+    review = call("GET", f'/v1/appStoreVersions/{v["id"]}/appStoreReviewDetail', ok404=True)
+    if review and review.get("data"):
+        r = call("PATCH", f'/v1/appStoreReviewDetails/{review["data"]["id"]}', json={"data": {"type": "appStoreReviewDetails", "id": review["data"]["id"], "attributes": attrs}})
+    else:
+        r = call("POST", "/v1/appStoreReviewDetails", json={"data": {"type": "appStoreReviewDetails", "attributes": attrs,
+                 "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
+    show("review notes" + (" and contact" if all(contact.values()) else " (contact not given)"), r)
+
 
 def main():
     mode = sys.argv[1]
@@ -49,7 +118,12 @@ def main():
         sys.exit("no editable version: " + ", ".join(f'{x["attributes"]["versionString"]}={x["attributes"].get("appStoreState")}' for x in versions))
     va = v["attributes"]
     print(f'version {va["versionString"]} state {va["appStoreState"]} release {va.get("releaseType")}')
-    need(bool(va.get("copyright")), "copyright")
+    infos = call("GET", f"/v1/apps/{app}/appInfos")["data"]
+    info = next((i for i in infos if i["attributes"].get("appStoreState") in EDITABLE or i["attributes"].get("state") in {"PREPARE_FOR_SUBMISSION", "READY_FOR_DISTRIBUTION"}), infos[0])
+    if mode == "fill":
+        fill(app, v, info)
+        print("-- after fill")
+    need(bool(va.get("copyright")) or mode == "fill", "copyright")
 
     for loc in call("GET", f'/v1/appStoreVersions/{v["id"]}/appStoreVersionLocalizations', params={"limit": 50})["data"]:
         a = loc["attributes"]
@@ -60,8 +134,6 @@ def main():
         sets = call("GET", f'/v1/appStoreVersionLocalizations/{loc["id"]}/appScreenshotSets', params={"limit": 50})["data"]
         print("     screenshot sets: " + ", ".join(s["attributes"]["screenshotDisplayType"] for s in sets))
 
-    infos = call("GET", f"/v1/apps/{app}/appInfos")["data"]
-    info = next((i for i in infos if i["attributes"].get("appStoreState") in EDITABLE or i["attributes"].get("state") in {"PREPARE_FOR_SUBMISSION", "READY_FOR_DISTRIBUTION"}), infos[0])
     cat = call("GET", f'/v1/appInfos/{info["id"]}/primaryCategory', ok404=True)
     need(bool(cat and cat.get("data")), "primary category")
     for loc in call("GET", f'/v1/appInfos/{info["id"]}/appInfoLocalizations')["data"]:
@@ -89,12 +161,12 @@ def main():
     print("builds VALID: " + ", ".join(b["attributes"]["version"] for b in builds))
     print("attached build: " + (attached["attributes"]["version"] if attached else "none"))
 
-    iaps = call("GET", f"/v2/apps/{app}/inAppPurchasesV2", params={"limit": 50})
+    iaps = call("GET", f"/v1/apps/{app}/inAppPurchasesV2", params={"limit": 50})
     iap_list = iaps.get("data", []) if isinstance(iaps, dict) else []
     for i in iap_list:
         print(f'iap {i["attributes"]["productId"]}: {i["attributes"]["state"]}')
 
-    if mode == "check":
+    if mode in ("check", "fill"):
         print("\nmissing: " + (", ".join(missing) if missing else "nothing the API can see (App Privacy is checked only on submit)"))
         return
 

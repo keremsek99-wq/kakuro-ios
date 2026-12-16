@@ -6,10 +6,22 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: check or submit
+        description: check, fill or submit
         default: check
         type: choice
-        options: [check, submit]
+        options: [check, fill, submit]
+      review_first:
+        description: App Review contact first name (fill)
+        default: ""
+      review_last:
+        description: App Review contact last name (fill)
+        default: ""
+      review_phone:
+        description: App Review contact phone, with country code (fill)
+        default: ""
+      review_email:
+        description: App Review contact email (fill)
+        default: ""
 
 jobs:
   run:
@@ -23,6 +35,10 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_APP_ID: "6847579057"
           MODE: ${{ inputs.mode }}
+          REVIEW_FIRST: ${{ inputs.review_first }}
+          REVIEW_LAST: ${{ inputs.review_last }}
+          REVIEW_PHONE: ${{ inputs.review_phone }}
+          REVIEW_EMAIL: ${{ inputs.review_email }}
         run: |
           set -euo pipefail
           python3 -m pip install --quiet pyjwt cryptography requests
