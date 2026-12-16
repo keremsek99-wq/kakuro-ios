@@ -13,6 +13,10 @@ name: testflight
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: macOS image (macos-15 picks its Xcode 26 when macos-26 runners are scarce)
+        default: macos-26
   # Pushing a tag named testflight-<anything> also uploads that commit. For when the
   # Actions page cannot be reached; the build number rule below is the same.
   push:
@@ -24,10 +28,19 @@ permissions:
 
 jobs:
   upload:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Use Xcode 26 (App Store needs the iOS 26 SDK)
+        run: |
+          set -euo pipefail
+          if ! xcodebuild -version | head -1 | grep -q "Xcode 2[6-9]"; then
+            pick=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1 || true)
+            [ -n "$pick" ] || { echo "No Xcode 26 on this image:"; ls -d /Applications/Xcode*.app; exit 1; }
+            sudo xcode-select -s "$pick/Contents/Developer"
+          fi
+          xcodebuild -version
 
       - name: Require App Store Connect secrets
         id: gate
