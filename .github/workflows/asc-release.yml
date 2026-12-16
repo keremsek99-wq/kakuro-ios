@@ -1,0 +1,30 @@
+# check: lists what App Review needs and what is missing (changes nothing).
+# submit: attaches the newest processed build and sends the version to App Review.
+name: asc-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: check or submit
+        default: check
+        type: choice
+        options: [check, submit]
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_APP_ID: "6847579057"
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pyjwt cryptography requests
+          printf '%s' "$ASC_KEY_P8" | sed 's/\\n/\n/g' > "$RUNNER_TEMP/key.p8"
+          ASC_KEY_PATH="$RUNNER_TEMP/key.p8" python3 .github/scripts/asc_release.py "$MODE"
