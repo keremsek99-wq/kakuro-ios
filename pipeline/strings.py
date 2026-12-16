@@ -240,6 +240,50 @@ S = {
         es="¿Atascado? Una pista llena un plato y te dice por qué tiene que ser ese dígito.",
         ja="こまったら？ヒントがお皿をひとつうめて、その数字になる理由を教えます。",
         ko="막혔나요? 힌트가 접시 하나를 채우고 왜 그 숫자인지 알려줘요."),
+    # Daily reminder
+    "Today's special is ready": dict(tr="Günün menüsü hazır", de="Das Tagesgericht ist fertig", fr="Le plat du jour est prêt", es="El plato del día está listo", ja="本日のおすすめができました", ko="오늘의 메뉴가 준비됐어요"),
+    "Otto saved you a seat. Keep your %lld day streak going.": dict(
+        tr="Otto sana yer ayırdı. %lld günlük serini sürdür.",
+        de=("Otto hält dir einen Platz frei. Halte deine Serie von %lld Tag.", "Otto hält dir einen Platz frei. Halte deine Serie von %lld Tagen."),
+        fr=("Otto t'a gardé une place. Garde ta série de %lld jour.", "Otto t'a gardé une place. Garde ta série de %lld jours."),
+        es=("Otto te guardó un sitio. Mantén tu racha de %lld día.", "Otto te guardó un sitio. Mantén tu racha de %lld días."),
+        ja="オットーが席をとっておいたよ。%lld 日連続をつづけよう。", ko="오토가 자리를 맡아 뒀어요. %lld일 연속 기록을 이어가요.",
+        en=("Otto saved you a seat. Keep your %lld day streak going.", "Otto saved you a seat. Keep your %lld day streak going.")),
+    "Otto saved you a seat at the counter.": dict(tr="Otto sana tezgâhta yer ayırdı.", de="Otto hält dir einen Platz an der Theke frei.", fr="Otto t'a gardé une place au comptoir.",
+                                                  es="Otto te guardó un sitio en el mostrador.", ja="オットーがカウンターに席をとっておいたよ。", ko="오토가 카운터에 자리를 맡아 뒀어요."),
+    "Daily special reminder": dict(tr="Günün menüsü hatırlatması", de="Erinnerung ans Tagesgericht", fr="Rappel du plat du jour", es="Recordatorio del plato del día", ja="本日のおすすめのお知らせ", ko="오늘의 메뉴 알림"),
+    "One nudge in the evening, only on days the special is still waiting.": dict(
+        tr="Akşam tek bir hatırlatma, yalnızca menü hâlâ bekliyorsa.", de="Abends ein kurzer Hinweis, nur wenn das Tagesgericht noch wartet.",
+        fr="Un petit rappel le soir, seulement si le plat du jour attend encore.", es="Un aviso por la tarde, solo los días en que el plato aún espera.",
+        ja="おすすめがまだのときだけ、夕方に一度お知らせします。", ko="메뉴가 아직 남아 있는 날에만 저녁에 한 번 알려줘요."),
+    "Notifications are off": dict(tr="Bildirimler kapalı", de="Mitteilungen sind aus", fr="Les notifications sont désactivées", es="Las notificaciones están desactivadas", ja="通知がオフです", ko="알림이 꺼져 있어요"),
+    "Open Settings": dict(tr="Ayarları aç", de="Einstellungen öffnen", fr="Ouvrir Réglages", es="Abrir Ajustes", ja="設定をひらく", ko="설정 열기"),
+    "Turn on notifications for Otto's Counter in iOS Settings to get the reminder.": dict(
+        tr="Hatırlatma için iOS Ayarlar'da Otto's Counter bildirimlerini aç.", de="Aktiviere in den iOS-Einstellungen Mitteilungen für Otto's Counter, um die Erinnerung zu bekommen.",
+        fr="Active les notifications d'Otto's Counter dans les Réglages iOS pour recevoir le rappel.", es="Activa las notificaciones de Otto's Counter en Ajustes de iOS para recibir el aviso.",
+        ja="お知らせを受け取るには、iOSの設定でOtto's Counterの通知をオンにしてください。", ko="알림을 받으려면 iOS 설정에서 Otto's Counter 알림을 켜 주세요."),
+    "Otto will nudge you tomorrow evening if the special is still waiting.": dict(
+        tr="Menü hâlâ bekliyorsa Otto yarın akşam hatırlatacak.", de="Otto erinnert dich morgen Abend, falls das Tagesgericht noch wartet.",
+        fr="Otto te le rappellera demain soir si le plat du jour attend encore.", es="Otto te avisará mañana por la tarde si el plato aún espera.",
+        ja="おすすめがまだなら、明日の夕方にオットーがお知らせします。", ko="메뉴가 남아 있으면 내일 저녁에 오토가 알려줄게요."),
+    "Remind me about tomorrow's special": dict(tr="Yarınki menüyü hatırlat", de="An das Tagesgericht von morgen erinnern", fr="Me rappeler le plat de demain",
+                                              es="Recordarme el plato de mañana", ja="明日のおすすめをお知らせ", ko="내일 메뉴 알려줘"),
+
+    # VoiceOver
+    "Guest %lld is full": dict(tr="%lld isteyen misafir doydu", de="Gast %lld ist satt", fr="Le client %lld est rassasié", es="El cliente %lld está lleno", ja="%lld のお客さんがまんぷく", ko="%lld 손님이 배불러요"),
+    "Row %lld, column %lld": dict(tr="Satır %1$lld, sütun %2$lld", de="Zeile %1$lld, Spalte %2$lld", fr="Ligne %1$lld, colonne %2$lld", es="Fila %1$lld, columna %2$lld",
+                                  ja="%1$lld 行 %2$lld 列", ko="%1$lld행 %2$lld열"),
+    "Note every digit that fits": dict(tr="Uyan tüm rakamları not al", de="Alle passenden Ziffern notieren", fr="Noter tous les chiffres possibles", es="Anotar todos los dígitos que encajan",
+                                       ja="入る数字をすべてメモ", ko="들어갈 수 있는 숫자 모두 메모"),
+    "wrong": dict(tr="yanlış", de="falsch", fr="faux", es="incorrecto", ja="まちがい", ko="틀림"),
+    "Notes %@": dict(tr="Notlar %@", de="Notizen %@", fr="Notes %@", es="Notas %@", ja="メモ %@", ko="메모 %@"),
+    "Empty": dict(tr="Boş", de="Leer", fr="Vide", es="Vacío", ja="空き", ko="비어 있음"),
+    "Across, %lld in %lld": dict(tr="Yatay, %2$lld tabakta %1$lld", de="Waagrecht, %1$lld in %2$lld", fr="Horizontal, %1$lld en %2$lld", es="Horizontal, %1$lld en %2$lld",
+                                 ja="よこ、%2$lld 皿で %1$lld", ko="가로, %2$lld칸에 %1$lld"),
+    "Down, %lld in %lld": dict(tr="Dikey, %2$lld tabakta %1$lld", de="Senkrecht, %1$lld in %2$lld", fr="Vertical, %1$lld en %2$lld", es="Vertical, %1$lld en %2$lld",
+                               ja="たて、%2$lld 皿で %1$lld", ko="세로, %2$lld칸에 %1$lld"),
+    "full": dict(tr="doydu", de="satt", fr="rassasié", es="lleno", ja="まんぷく", ko="배부름"),
+    "Doesn't fit": dict(tr="Uymuyor", de="Passt nicht", fr="Ne va pas", es="No encaja", ja="入らない", ko="안 들어감"),
 }
 
 TRACKING = dict(

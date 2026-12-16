@@ -43,6 +43,7 @@ struct Puzzle: Identifiable {
 
     var cellCount: Int { rows * cols }
     var whiteCount: Int { white.filter { $0 }.count }
+    var whiteCells: [Int] { white.indices.filter { white[$0] } }
 
     func row(of cell: Int) -> Int { cell / cols }
     func col(of cell: Int) -> Int { cell % cols }

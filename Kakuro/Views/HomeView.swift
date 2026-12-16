@@ -308,6 +308,7 @@ struct HomeView: View {
         case "level": open(.level(level))
         case "daily": open(.daily(today))
         case "solved": open(.level(level), demoSolved: true)
+        case "daily-solved": open(.daily(today), demoSolved: true)
         case "hints": showHints = true
         case "noads": showNoAds = true
         case "howto": showHowTo = true

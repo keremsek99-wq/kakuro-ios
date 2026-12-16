@@ -27,6 +27,9 @@ struct GameView: View {
     @State private var starsShown = 0
     /// The day's special was finished for the first time just now.
     @State private var dailyReward = false
+    /// The solved card offers the evening nudge (first daily special only).
+    @State private var offerReminder = false
+    @State private var reminderSet = false
 
     private let demoSolved: Bool
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -75,6 +78,10 @@ struct GameView: View {
                     .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.teal))
                     .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.tealEdge).offset(y: 6))
                     .padding(.bottom, 6)
+                    // The next lunch slides in from the right as the last one leaves.
+                    .id(board.puzzle.id)
+                    .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                            removal: .move(edge: .leading).combined(with: .opacity)))
                     Spacer(minLength: 0)
                     actions
                     keypad
@@ -277,6 +284,7 @@ struct GameView: View {
                                                edge: bright ? Theme.yellowEdge : Theme.dimEdge,
                                                text: bright ? Theme.dark : Theme.soft, radius: 14))
                 .disabled(selected == nil || solved)
+                .accessibilityValue(Text(bright ? "" : String(localized: "Doesn't fit")))
             }
             Button {
                 notesMode.toggle()
@@ -346,6 +354,21 @@ struct GameView: View {
                         Button(String(localized: "Today's leaderboard")) { GameCenter.shared.showDailyBoard() }
                             .buttonStyle(PrimaryButtonStyle())
                     }
+                    if reminderSet {
+                        Label(String(localized: "Otto will nudge you tomorrow evening if the special is still waiting."),
+                              systemImage: "bell.fill")
+                            .font(Theme.body(14, weight: .semibold))
+                            .foregroundStyle(Theme.soft)
+                            .multilineTextAlignment(.center)
+                    } else if offerReminder {
+                        Button {
+                            askForReminder()
+                        } label: {
+                            Label(String(localized: "Remind me about tomorrow's special"), systemImage: "bell")
+                        }
+                        .font(Theme.body(16, weight: .bold))
+                        .foregroundStyle(Theme.coralEdge)
+                    }
                     if offerNoAds, !store.noAds {
                         Button(store.removeAdsTitle) { showNoAds = true }
                             .font(Theme.body(16, weight: .bold))
@@ -405,6 +428,10 @@ struct GameView: View {
             seconds = 187
             hintsUsed = 1
             starsShown = 3
+            if case .daily = mode {
+                dailyReward = true
+                offerReminder = true
+            }
             solved = true
         }
         #endif
@@ -430,6 +457,7 @@ struct GameView: View {
             bounce([cell])
         } else if let run = board.completedRun(at: cell) {
             Feedback.guestFull()
+            AccessibilityNotification.Announcement(String(localized: "Guest \(run.sum) is full")).post()
             cheer()
             let index = board.puzzle.runs.firstIndex(of: run)
             bounce(Set(run.cells), runs: index.map { [$0] } ?? [])
@@ -474,6 +502,18 @@ struct GameView: View {
                 starsShown = index
                 Feedback.placed()
             }
+        }
+    }
+
+    private func askForReminder() {
+        Task { @MainActor in
+            guard await Reminders.requestPermission() else {
+                offerReminder = false
+                return
+            }
+            progress.setReminders(true)
+            progress.refreshReminders()
+            withAnimation { reminderSet = true }
         }
     }
 
@@ -544,6 +584,9 @@ struct GameView: View {
             newBest = progress.completeDaily(day, puzzle: puzzle, seconds: seconds)
             Track.dailyCompleted(tier: puzzle.tier.rawValue, seconds: seconds, hints: hintsUsed,
                                  streak: progress.dailyStreak())
+            offerReminder = !progress.state.reminders && !progress.state.reminderOffered
+            progress.markReminderOffered()
+            progress.refreshReminders()
         }
         progress.recordStars(earnedStars, for: puzzle.id)
         if case .daily = mode { GameCenter.shared.submitDaily(seconds: seconds, hints: hintsUsed) }
@@ -554,6 +597,7 @@ struct GameView: View {
         }
         selected = nil
         Feedback.solved()
+        AccessibilityNotification.Announcement(String(localized: "Everyone's full!")).post()
         starsShown = 0
         withAnimation(.easeOut(duration: 0.25)) { solved = true }
         revealStars()
@@ -565,19 +609,24 @@ struct GameView: View {
                 dismiss()
                 return
             }
-            mode = .level(number + 1)
-            board = Board(puzzle: puzzle, saved: progress.saved(for: puzzle.id))
-            seconds = progress.saved(for: puzzle.id)?.seconds ?? 0
-            selected = nil
-            notesMode = false
-            hintMessage = nil
-            hintsUsed = 0
-            slips = 0
-            newBest = false
-            offerNoAds = false
-            dailyReward = false
-            starsShown = 0
-            solved = false
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) {
+                mode = .level(number + 1)
+                board = Board(puzzle: puzzle, saved: progress.saved(for: puzzle.id))
+                seconds = progress.saved(for: puzzle.id)?.seconds ?? 0
+                selected = nil
+                notesMode = false
+                hintMessage = nil
+                hintsUsed = 0
+                slips = 0
+                newBest = false
+                offerNoAds = false
+                dailyReward = false
+                offerReminder = false
+                reminderSet = false
+                starsShown = 0
+                solved = false
+            }
+            coach()
             Ads.shared.levelOpened(number + 1, noAds: store.noAds)
             Track.levelStarted(number + 1, tier: puzzle.tier.rawValue)
         }

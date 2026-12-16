@@ -66,6 +66,23 @@ struct BoardView: View {
                 }
             }
             .frame(width: side * unitsWide, height: side * unitsTall)
+            .accessibilityChildren {
+                // VoiceOver gets one button per plate, laid over the drawing.
+                ZStack(alignment: .topLeading) {
+                    ForEach(puzzle.whiteCells, id: \.self) { cell in
+                        Color.clear
+                            .frame(width: side, height: side)
+                            .offset(x: CGFloat(puzzle.col(of: cell)) * stepX, y: CGFloat(puzzle.row(of: cell)) * stepY)
+                            .accessibilityElement()
+                            .accessibilityLabel(Text("Row \(puzzle.row(of: cell)), column \(puzzle.col(of: cell))"))
+                            .accessibilityValue(Text(spokenValue(cell)))
+                            .accessibilityAddTraits(cell == selected ? [.isButton, .isSelected] : .isButton)
+                            .accessibilityAction { onTap(cell) }
+                            .accessibilityAction(named: Text("Note every digit that fits")) { onHold(cell) }
+                    }
+                }
+                .frame(width: side * unitsWide, height: side * unitsTall, alignment: .topLeading)
+            }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { value in
@@ -88,8 +105,32 @@ struct BoardView: View {
             .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
         }
         .aspectRatio(unitsWide / unitsTall, contentMode: .fit)
-        .accessibilityElement()
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Kakuro grid, \(puzzle.rows - 1) by \(puzzle.cols - 1)"))
+    }
+
+    /// What VoiceOver reads after the plate's place: its digit or notes, then each guest.
+    private func spokenValue(_ cell: Int) -> String {
+        var parts: [String] = []
+        let value = board.values[cell]
+        if value != 0 {
+            parts.append("\(value)")
+            if board.conflicts().contains(cell) || (showMistakes && board.isWrong(cell)) {
+                parts.append(String(localized: "wrong"))
+            }
+        } else if board.notes[cell] != 0 {
+            let digits = Digits.list(board.notes[cell]).map(String.init).joined(separator: " ")
+            parts.append(String(localized: "Notes \(digits)"))
+        } else {
+            parts.append(String(localized: "Empty"))
+        }
+        for run in board.puzzle.runs(through: cell) {
+            let guest = run.across
+                ? String(localized: "Across, \(run.sum) in \(run.cells.count)")
+                : String(localized: "Down, \(run.sum) in \(run.cells.count)")
+            parts.append(board.isSatisfied(run) ? guest + ", " + String(localized: "full") : guest)
+        }
+        return parts.joined(separator: ". ")
     }
 
     private func cell(at point: CGPoint, stepX: CGFloat, stepY: CGFloat) -> Int? {

@@ -24,7 +24,10 @@ struct KakuroApp: App {
                 }
                 .onChange(of: scenePhase) { _, phase in
                     // A launch that asked before the app was active retries once it is.
-                    if phase == .active { Ads.shared.prepareIfNeeded() }
+                    if phase == .active {
+                        Ads.shared.prepareIfNeeded()
+                        progress.refreshReminders()
+                    }
                 }
         }
     }
