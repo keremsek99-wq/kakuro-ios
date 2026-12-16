@@ -80,6 +80,15 @@ final class ProgressTests: XCTestCase {
         XCTAssertTrue(store.isDailyDone("2027-01-10"))
     }
 
+    func testDailyGivesAHintOnce() {
+        let (store, _) = fresh()
+        let start = store.state.hints
+        store.completeDaily("2027-01-10", puzzle: small(), seconds: 50)
+        XCTAssertEqual(store.state.hints, start + ProgressStore.dailyRewardHints)
+        store.completeDaily("2027-01-10", puzzle: small(), seconds: 40)
+        XCTAssertEqual(store.state.hints, start + ProgressStore.dailyRewardHints, "replaying the same day gives nothing")
+    }
+
     func testStars() {
         XCTAssertEqual(ProgressStore.stars(hints: 0, slips: 0), 3)
         XCTAssertEqual(ProgressStore.stars(hints: 2, slips: 0), 2)

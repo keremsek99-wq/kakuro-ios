@@ -19,6 +19,7 @@ struct KakuroApp: App {
                 .onAppear {
                     store.attach(progress)
                     GameCenter.shared.attach(progress)
+                    Sounds.enabled = progress.state.sound
                     GameCenter.shared.authenticate()
                 }
                 .onChange(of: scenePhase) { _, phase in

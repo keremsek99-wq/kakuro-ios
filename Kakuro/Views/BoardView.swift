@@ -1,5 +1,14 @@
 import SwiftUI
 
+/// A short bounce on plates that just changed and a ring on guests who just got full.
+struct BoardPulse: Equatable {
+    var plates: Set<Int>
+    /// Runs (indices into `puzzle.runs`) whose guest just got full.
+    var runs: Set<Int>
+    var start: Date
+    static let duration: TimeInterval = 0.45
+}
+
 /// The counter: cream plates to fill, and brown tiles where the guests wait with their totals.
 struct BoardView: View {
     let board: Board
@@ -8,6 +17,7 @@ struct BoardView: View {
     let onTap: (Int) -> Void
     /// Holding a plate notes every digit that fits.
     var onHold: (Int) -> Void = { _ in }
+    var pulse: BoardPulse?
 
     @State private var pressCell: Int?
     @State private var held = false
@@ -30,16 +40,28 @@ struct BoardView: View {
             let stepY = side * (1 + gapY)
             let conflicts = board.conflicts()
             let highlighted = highlightedCells()
-            Canvas { context, _ in
-                for cell in 0..<puzzle.cellCount {
-                    let rect = CGRect(x: CGFloat(puzzle.col(of: cell)) * stepX,
-                                      y: CGFloat(puzzle.row(of: cell)) * stepY,
-                                      width: side, height: side)
-                    if puzzle.white[cell] {
-                        drawPlate(cell, in: rect, side: side, context: &context,
-                                  highlighted: highlighted, conflicts: conflicts)
-                    } else {
-                        drawGuests(cell, in: rect, side: side, context: &context)
+            TimelineView(.animation(paused: pulse == nil)) { timeline in
+                // 0...1 through the pulse, nil when none is running.
+                let phase: CGFloat? = pulse.flatMap { pulse in
+                    let t = timeline.date.timeIntervalSince(pulse.start) / BoardPulse.duration
+                    return t >= 0 && t < 1 ? CGFloat(t) : nil
+                }
+                Canvas { context, _ in
+                    for cell in 0..<puzzle.cellCount {
+                        let rect = CGRect(x: CGFloat(puzzle.col(of: cell)) * stepX,
+                                          y: CGFloat(puzzle.row(of: cell)) * stepY,
+                                          width: side, height: side)
+                        if puzzle.white[cell] {
+                            var scale: CGFloat = 1
+                            if let phase, let pulse, pulse.plates.contains(cell) {
+                                scale = 1 + 0.14 * sin(.pi * min(1, phase * 1.6))
+                            }
+                            drawPlate(cell, in: rect.scaledAroundCenter(scale), side: side * scale, context: &context,
+                                      highlighted: highlighted, conflicts: conflicts)
+                        } else {
+                            drawGuests(cell, in: rect, side: side, context: &context,
+                                       ring: phase, ringRuns: pulse?.runs ?? [])
+                        }
                     }
                 }
             }
@@ -133,7 +155,8 @@ struct BoardView: View {
     }
 
     /// A brown tile with up to two guests: one for the run to its right, one for the run below.
-    private func drawGuests(_ cell: Int, in rect: CGRect, side: CGFloat, context: inout GraphicsContext) {
+    private func drawGuests(_ cell: Int, in rect: CGRect, side: CGFloat, context: inout GraphicsContext,
+                            ring: CGFloat?, ringRuns: Set<Int>) {
         let puzzle = board.puzzle
         let across = puzzle.runs.firstIndex { $0.across && $0.clueCell == cell }
         let down = puzzle.runs.firstIndex { !$0.across && $0.clueCell == cell }
@@ -147,6 +170,13 @@ struct BoardView: View {
         }
         // On big grids the tiles are too small for a face: the number takes the room.
         let compact = side < 38
+        if let ring {
+            for index in [across, down].compactMap({ $0 }) where ringRuns.contains(index) {
+                let grow = rect.insetBy(dx: -side * 0.35 * ring, dy: -side * 0.35 * ring)
+                context.stroke(Path(roundedRect: grow, cornerRadius: side * 0.3),
+                               with: .color(Theme.yellow.opacity(Double(1 - ring))), lineWidth: 4)
+            }
+        }
         if let across {
             drawGuest(run: across, faceAt: CGPoint(x: rect.minX + side * 0.36, y: rect.minY + side * 0.27),
                       numberAt: CGPoint(x: rect.minX + side * (compact ? 0.66 : 0.74), y: rect.minY + side * (compact ? 0.30 : 0.27)),
@@ -177,5 +207,14 @@ struct BoardView: View {
             .font(.system(size: side * (compact ? 0.34 : 0.29), weight: .heavy, design: .rounded))
             .foregroundColor(full ? Theme.dark : (mood == .upset ? Theme.yellow : Theme.cream))
         context.draw(text, at: numberAt)
+    }
+}
+
+private extension CGRect {
+    func scaledAroundCenter(_ scale: CGFloat) -> CGRect {
+        guard scale != 1 else { return self }
+        let w = width * scale
+        let h = height * scale
+        return CGRect(x: midX - w / 2, y: midY - h / 2, width: w, height: h)
     }
 }

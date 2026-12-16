@@ -129,6 +129,13 @@ S = {
         tr="Bir tabağa basılı tut, hâlâ uyan bütün rakamlar not alınsın.", de="Halte einen Teller gedrückt, um jede noch passende Ziffer zu notieren.",
         fr="Maintenez une assiette pour noter chaque chiffre qui convient encore.", es="Mantén pulsado un plato para anotar cada dígito que aún encaja.",
         ja="お皿を長押しすると、まだ入る数字をぜんぶメモします。", ko="접시를 길게 누르면 아직 들어갈 수 있는 숫자를 모두 적어요."),
+    "+%lld hint for today's special": dict(
+        tr="Günün menüsü için +%lld ipucu", de=("+%lld Tipp fürs Tagesgericht", "+%lld Tipps fürs Tagesgericht"),
+        fr=("+%lld indice pour le plat du jour", "+%lld indices pour le plat du jour"),
+        es=("+%lld pista por el plato del día", "+%lld pistas por el plato del día"),
+        ja="本日のおすすめでヒント +%lld", ko="오늘의 메뉴 보상 힌트 +%lld개",
+        en=("+%lld hint for today's special", "+%lld hints for today's special")),
+    "Sounds": dict(tr="Sesler", de="Töne", fr="Sons", es="Sonidos", ja="サウンド", ko="소리"),
     "Jump to the next plate": dict(tr="Sonraki tabağa geç", de="Zum nächsten Teller springen", fr="Passer à l'assiette suivante",
                                    es="Saltar al siguiente plato", ja="次のお皿へ移動", ko="다음 접시로 이동"),
 

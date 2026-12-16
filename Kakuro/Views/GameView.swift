@@ -22,6 +22,11 @@ struct GameView: View {
     @State private var offerNoAds = false
     /// Otto cheers for a moment when a guest is served.
     @State private var cheering = false
+    @State private var pulse: BoardPulse?
+    /// Stars shown so far on the solved card; they arrive one by one.
+    @State private var starsShown = 0
+    /// The day's special was finished for the first time just now.
+    @State private var dailyReward = false
 
     private let demoSolved: Bool
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -62,7 +67,8 @@ struct GameView: View {
                                   selected = cell
                                   hintMessage = nil
                               },
-                              onHold: autoNotes)
+                              onHold: autoNotes,
+                              pulse: pulse)
                     .padding(.horizontal, board.puzzle.cols >= 8 ? 6 : 12)
                     .padding(.top, board.puzzle.cols >= 8 ? 10 : 14)
                     .padding(.bottom, board.puzzle.cols >= 8 ? 8 : 12)
@@ -303,13 +309,24 @@ struct GameView: View {
                         .multilineTextAlignment(.center)
                     HStack(spacing: 6) {
                         ForEach(1...3, id: \.self) { index in
+                            let lit = index <= min(starsShown, earnedStars)
                             Image(systemName: "star.fill")
                                 .font(.system(size: index == 2 ? 46 : 38))
-                                .foregroundStyle(index <= earnedStars ? Theme.yellow : Theme.dim)
+                                .foregroundStyle(lit ? Theme.yellow : Theme.dim)
+                                .scaleEffect(lit ? 1 : 0.8)
+                                .animation(.spring(response: 0.3, dampingFraction: 0.45), value: lit)
                         }
                     }
                     .accessibilityElement()
                     .accessibilityLabel(Text("\(earnedStars) of 3 stars"))
+                    if dailyReward {
+                        Label(String(localized: "+\(ProgressStore.dailyRewardHints) hint for today's special"), systemImage: "lightbulb.fill")
+                            .font(Theme.body(15, weight: .bold))
+                            .foregroundStyle(Theme.dark)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(Theme.yellow))
+                    }
                     HStack(spacing: 8) {
                         stat(timeText(seconds), newBest ? "new best" : "time")
                         stat("\(hintsUsed)", "hints")
@@ -387,6 +404,7 @@ struct GameView: View {
         if demoSolved, !solved {
             seconds = 187
             hintsUsed = 1
+            starsShown = 3
             solved = true
         }
         #endif
@@ -409,11 +427,15 @@ struct GameView: View {
         guard placed, !solved else { return }
         if board.conflicts().subtracting(clashesBefore).isEmpty == false {
             Feedback.clash()
-        } else if board.completedRun(at: cell) != nil {
+            bounce([cell])
+        } else if let run = board.completedRun(at: cell) {
             Feedback.guestFull()
             cheer()
+            let index = board.puzzle.runs.firstIndex(of: run)
+            bounce(Set(run.cells), runs: index.map { [$0] } ?? [])
         } else {
             Feedback.placed()
+            bounce([cell])
         }
         if progress.state.autoAdvance, let next = board.nextEmpty(after: cell) {
             selected = next
@@ -442,6 +464,25 @@ struct GameView: View {
         if board.fillNotes(at: cell) {
             Feedback.notes()
             changed()
+        }
+    }
+
+    private func revealStars() {
+        Task { @MainActor in
+            for index in 1...earnedStars {
+                try? await Task.sleep(nanoseconds: index == 1 ? 450_000_000 : 280_000_000)
+                starsShown = index
+                Feedback.placed()
+            }
+        }
+    }
+
+    private func bounce(_ plates: Set<Int>, runs: Set<Int> = []) {
+        let next = BoardPulse(plates: plates, runs: runs, start: Date())
+        pulse = next
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(BoardPulse.duration * 1_000_000_000) + 50_000_000)
+            if pulse == next { pulse = nil }
         }
     }
 
@@ -499,6 +540,7 @@ struct GameView: View {
             newBest = progress.completeLevel(number, puzzle: puzzle, seconds: seconds)
             Track.levelCompleted(number, tier: puzzle.tier.rawValue, seconds: seconds, hints: hintsUsed)
         case .daily(let day):
+            dailyReward = !progress.isDailyDone(day)
             newBest = progress.completeDaily(day, puzzle: puzzle, seconds: seconds)
             Track.dailyCompleted(tier: puzzle.tier.rawValue, seconds: seconds, hints: hintsUsed,
                                  streak: progress.dailyStreak())
@@ -512,7 +554,9 @@ struct GameView: View {
         }
         selected = nil
         Feedback.solved()
+        starsShown = 0
         withAnimation(.easeOut(duration: 0.25)) { solved = true }
+        revealStars()
     }
 
     private func next(after number: Int) {
@@ -531,6 +575,8 @@ struct GameView: View {
             slips = 0
             newBest = false
             offerNoAds = false
+            dailyReward = false
+            starsShown = 0
             solved = false
             Ads.shared.levelOpened(number + 1, noAds: store.noAds)
             Track.levelStarted(number + 1, tier: puzzle.tier.rawValue)

@@ -171,6 +171,9 @@ struct SettingsView: View {
                     Toggle("Jump to the next plate", isOn: Binding(
                         get: { progress.state.autoAdvance },
                         set: { progress.setAutoAdvance($0) }))
+                    Toggle("Sounds", isOn: Binding(
+                        get: { progress.state.sound },
+                        set: { progress.setSound($0); Sounds.enabled = $0 }))
                 }
                 Section {
                     Button("Leaderboards") { GameCenter.shared.showLeaderboards() }
