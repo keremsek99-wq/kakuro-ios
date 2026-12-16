@@ -46,9 +46,11 @@ struct RegularsView: View {
         return VStack(spacing: 6) {
             RegularFace(regular: regular, joined: joined)
                 .frame(width: 76, height: 76)
-            Text(joined ? regular.name : "?")
-                .font(Theme.title(18))
-                .foregroundStyle(Theme.dark)
+            if joined {
+                Text(verbatim: regular.name)
+                    .font(Theme.title(18))
+                    .foregroundStyle(Theme.dark)
+            }
             Text(joined ? regular.line : String(localized: "Joins at \(regular.joinsAt) lunches"))
                 .font(Theme.body(13, weight: .semibold))
                 .foregroundStyle(Theme.soft)
