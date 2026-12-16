@@ -12,6 +12,9 @@ final class ProgressStore: ObservableObject {
         /// Best time in seconds per tier name.
         var bestSeconds: [String: Int] = [:]
         var showMistakes = true
+        /// After a digit, jump to the next empty plate of the same guest.
+        var autoAdvance = true
+        var sound = true
         /// Half-done boards by puzzle id.
         var saved: [String: Board.Saved] = [:]
         /// Purchases already turned into hints, so none is counted twice.
@@ -20,6 +23,10 @@ final class ProgressStore: ObservableObject {
         var rewardedToday = 0
         /// Best stars (1...3) per puzzle id.
         var stars: [String: Int] = [:]
+        /// An evening nudge for the daily special. Off until the player asks.
+        var reminders = false
+        /// The solved card offered the nudge once already.
+        var reminderOffered = false
 
         init() {}
 
@@ -32,16 +39,22 @@ final class ProgressStore: ObservableObject {
             solvedCount = try box.decodeIfPresent(Int.self, forKey: .solvedCount) ?? 0
             bestSeconds = try box.decodeIfPresent([String: Int].self, forKey: .bestSeconds) ?? [:]
             showMistakes = try box.decodeIfPresent(Bool.self, forKey: .showMistakes) ?? true
+            autoAdvance = try box.decodeIfPresent(Bool.self, forKey: .autoAdvance) ?? true
+            sound = try box.decodeIfPresent(Bool.self, forKey: .sound) ?? true
             saved = try box.decodeIfPresent([String: Board.Saved].self, forKey: .saved) ?? [:]
             delivered = try box.decodeIfPresent([String].self, forKey: .delivered) ?? []
             rewardedDay = try box.decodeIfPresent(String.self, forKey: .rewardedDay) ?? ""
             rewardedToday = try box.decodeIfPresent(Int.self, forKey: .rewardedToday) ?? 0
             stars = try box.decodeIfPresent([String: Int].self, forKey: .stars) ?? [:]
+            reminders = try box.decodeIfPresent(Bool.self, forKey: .reminders) ?? false
+            reminderOffered = try box.decodeIfPresent(Bool.self, forKey: .reminderOffered) ?? false
         }
     }
 
     nonisolated static let startingHints = 5
     nonisolated static let rewardedHints = 3
+    /// The first finish of each day's special.
+    nonisolated static let dailyRewardHints = 1
     /// Rewarded ads for hints per day.
     nonisolated static let rewardedPerDay = 5
     private static let key = "progress.v1"
@@ -91,7 +104,10 @@ final class ProgressStore: ObservableObject {
     @discardableResult
     func completeDaily(_ day: String, puzzle: Puzzle, seconds: Int) -> Bool {
         state.saved[puzzle.id] = nil
-        if !state.dailyDone.contains(day) { state.dailyDone.append(day) }
+        if !state.dailyDone.contains(day) {
+            state.dailyDone.append(day)
+            state.hints += ProgressStore.dailyRewardHints
+        }
         let best = recordSolve(tier: puzzle.tier, seconds: seconds)
         persist()
         return best
@@ -178,6 +194,35 @@ final class ProgressStore: ObservableObject {
     func setShowMistakes(_ on: Bool) {
         state.showMistakes = on
         persist()
+    }
+
+    func setSound(_ on: Bool) {
+        state.sound = on
+        persist()
+    }
+
+    func setAutoAdvance(_ on: Bool) {
+        state.autoAdvance = on
+        persist()
+    }
+
+    func setReminders(_ on: Bool) {
+        state.reminders = on
+        state.reminderOffered = true
+        persist()
+    }
+
+    /// The solved card asks once; after that the switch lives in Settings.
+    func markReminderOffered() {
+        guard !state.reminderOffered else { return }
+        state.reminderOffered = true
+        persist()
+    }
+
+    /// Lines up the next nudges with today's state.
+    func refreshReminders() {
+        Reminders.reschedule(on: state.reminders, todayDone: isDailyDone(PackStore.dayString()),
+                             streak: dailyStreak())
     }
 
     #if DEBUG

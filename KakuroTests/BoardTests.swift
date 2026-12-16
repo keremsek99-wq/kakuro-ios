@@ -155,6 +155,37 @@ final class BoardTests: XCTestCase {
         XCTAssertTrue(board.fittingDigits(at: 0).isEmpty)
     }
 
+    func testFillNotes() {
+        var board = Board(puzzle: small())
+        XCTAssertTrue(board.fillNotes(at: 8))
+        XCTAssertEqual(Digits.list(board.notes[8]), [1, 2, 4, 5])
+        XCTAssertFalse(board.fillNotes(at: 8), "nothing new to note")
+        board.undo()
+        XCTAssertEqual(board.notes[8], 0)
+        board.place(1, at: 4)
+        XCTAssertFalse(board.fillNotes(at: 4), "a filled plate takes no notes")
+        XCTAssertFalse(board.fillNotes(at: 0), "blocks take no notes")
+    }
+
+    func testNextEmpty() {
+        var board = Board(puzzle: small())
+        XCTAssertEqual(board.nextEmpty(after: 4), 5, "along the across run first")
+        board.place(1, at: 4)
+        board.place(3, at: 5)
+        XCTAssertEqual(board.nextEmpty(after: 5), 8, "then down when across is full")
+        board.place(2, at: 7)
+        board.place(4, at: 8)
+        XCTAssertNil(board.nextEmpty(after: 8))
+    }
+
+    func testCompletedRun() {
+        var board = Board(puzzle: small())
+        board.place(1, at: 4)
+        XCTAssertNil(board.completedRun(at: 4))
+        board.place(3, at: 5)
+        XCTAssertEqual(board.completedRun(at: 5)?.sum, 4)
+    }
+
     func testSavedRoundTrip() {
         let puzzle = small()
         var board = Board(puzzle: puzzle)

@@ -20,6 +20,18 @@ struct GameView: View {
     @State private var showHints = false
     @State private var showNoAds = false
     @State private var offerNoAds = false
+    /// Otto cheers for a moment when a guest is served.
+    @State private var cheering = false
+    @State private var pulse: BoardPulse?
+    /// Stars shown so far on the solved card; they arrive one by one.
+    @State private var starsShown = 0
+    /// The day's special was finished for the first time just now.
+    @State private var dailyReward = false
+    /// The solved card offers the evening nudge (first daily special only).
+    @State private var offerReminder = false
+    @State private var reminderSet = false
+    /// A guest who got a usual seat with this lunch.
+    @State private var newRegular: Regular?
 
     private let demoSolved: Bool
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -54,21 +66,29 @@ struct GameView: View {
                 VStack(spacing: 10) {
                     topBar
                     ottoRow
-                    BoardView(board: board, selected: selected, showMistakes: progress.state.showMistakes) { cell in
-                        selected = cell
-                        hintMessage = nil
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.top, 14)
-                    .padding(.bottom, 12)
+                    BoardView(board: board, selected: selected, showMistakes: progress.state.showMistakes,
+                              onTap: { cell in
+                                  if selected != cell { Feedback.selected() }
+                                  selected = cell
+                                  hintMessage = nil
+                              },
+                              onHold: autoNotes,
+                              pulse: pulse)
+                    .padding(.horizontal, board.puzzle.cols >= 8 ? 6 : 12)
+                    .padding(.top, board.puzzle.cols >= 8 ? 10 : 14)
+                    .padding(.bottom, board.puzzle.cols >= 8 ? 8 : 12)
                     .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.teal))
                     .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.tealEdge).offset(y: 6))
                     .padding(.bottom, 6)
+                    // The next lunch slides in from the right as the last one leaves.
+                    .id(board.puzzle.id)
+                    .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                            removal: .move(edge: .leading).combined(with: .opacity)))
                     Spacer(minLength: 0)
                     actions
                     keypad
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, board.puzzle.cols >= 8 ? 10 : 18)
                 .padding(.top, 8)
                 .padding(.bottom, 8)
             }
@@ -126,7 +146,7 @@ struct GameView: View {
     /// Otto and what he has to say: a hint, or what the guests of the selected plate still want.
     private var ottoRow: some View {
         HStack(alignment: .bottom, spacing: 6) {
-            OttoView(mood: selected == nil && hintMessage == nil ? .smile : .think)
+            OttoView(mood: cheering ? .cheer : (selected == nil && hintMessage == nil ? .smile : .think))
                 .frame(width: 62)
             VStack(alignment: .leading, spacing: 3) {
                 if let hintMessage {
@@ -138,6 +158,11 @@ struct GameView: View {
                     ForEach(board.puzzle.runs(through: selected), id: \.self) { run in
                         runLine(run)
                     }
+                } else if notesMode {
+                    Text("Notes on. Hold a plate to note every digit that still fits.")
+                        .font(Theme.body(15, weight: .semibold))
+                        .foregroundStyle(Theme.dark)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text("Tap a plate. Every guest wants an exact total, and never the same dish twice.")
                         .font(Theme.body(15, weight: .semibold))
@@ -163,8 +188,11 @@ struct GameView: View {
         let combos = board.combos(for: run)
         let left = board.remaining(run)
         let status: String
+        let started = run.cells.contains { board.values[$0] != 0 }
         if board.isSatisfied(run) {
             status = String(localized: "full!")
+        } else if !started {
+            status = String(localized: "\(run.cells.count) plates")
         } else if left < 0 || combos.isEmpty {
             status = String(localized: "too much")
         } else {
@@ -258,9 +286,11 @@ struct GameView: View {
                                                edge: bright ? Theme.yellowEdge : Theme.dimEdge,
                                                text: bright ? Theme.dark : Theme.soft, radius: 14))
                 .disabled(selected == nil || solved)
+                .accessibilityValue(Text(bright ? "" : String(localized: "Doesn't fit")))
             }
             Button {
                 notesMode.toggle()
+                hintMessage = notesMode ? String(localized: "Notes on. Hold a plate to note every digit that still fits.") : nil
             } label: {
                 Image(systemName: "pencil")
                     .font(.system(size: 20, weight: .bold))
@@ -289,19 +319,32 @@ struct GameView: View {
                         .multilineTextAlignment(.center)
                     HStack(spacing: 6) {
                         ForEach(1...3, id: \.self) { index in
+                            let lit = index <= min(starsShown, earnedStars)
                             Image(systemName: "star.fill")
                                 .font(.system(size: index == 2 ? 46 : 38))
-                                .foregroundStyle(index <= earnedStars ? Theme.yellow : Theme.dim)
+                                .foregroundStyle(lit ? Theme.yellow : Theme.dim)
+                                .scaleEffect(lit ? 1 : 0.8)
+                                .animation(.spring(response: 0.3, dampingFraction: 0.45), value: lit)
                         }
                     }
                     .accessibilityElement()
                     .accessibilityLabel(Text("\(earnedStars) of 3 stars"))
+                    if dailyReward {
+                        Label(String(localized: "+\(ProgressStore.dailyRewardHints) hint for today's special"), systemImage: "lightbulb.fill")
+                            .font(Theme.body(15, weight: .bold))
+                            .foregroundStyle(Theme.dark)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(Theme.yellow))
+                    }
                     HStack(spacing: 8) {
                         stat(timeText(seconds), newBest ? "new best" : "time")
                         stat("\(hintsUsed)", "hints")
                         stat("\(slips)", "slips")
                     }
-                    if earnedStars < 3 {
+                    if let newRegular {
+                        NewRegularBanner(regular: newRegular)
+                    } else if earnedStars < 3 {
                         Text(hintsUsed > 0 ? "No hints next time earns another star." : "No wrong digits next time earns another star.")
                             .font(Theme.body(15, weight: .semibold))
                             .foregroundStyle(Theme.soft)
@@ -314,6 +357,23 @@ struct GameView: View {
                     if case .daily = mode {
                         Button(String(localized: "Today's leaderboard")) { GameCenter.shared.showDailyBoard() }
                             .buttonStyle(PrimaryButtonStyle())
+                    }
+                    if reminderSet {
+                        Label(String(localized: "Otto will nudge you tomorrow evening if the special is still waiting."),
+                              systemImage: "bell.fill")
+                            .font(Theme.body(14, weight: .semibold))
+                            .foregroundStyle(Theme.soft)
+                            .multilineTextAlignment(.center)
+                    } else if offerReminder {
+                        Button {
+                            askForReminder()
+                        } label: {
+                            Label(String(localized: "Remind me tomorrow"), systemImage: "bell")
+                        }
+                        .font(Theme.body(16, weight: .bold))
+                        .foregroundStyle(Theme.coralEdge)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     }
                     if offerNoAds, !store.noAds {
                         Button(store.removeAdsTitle) { showNoAds = true }
@@ -355,6 +415,7 @@ struct GameView: View {
     // MARK: - Actions
 
     private func start() {
+        coach()
         Ads.shared.gameOnScreen = true
         Ads.shared.levelOpened(levelNumber, noAds: store.noAds)
         if board.isEmpty && seconds == 0 {
@@ -372,21 +433,119 @@ struct GameView: View {
         if demoSolved, !solved {
             seconds = 187
             hintsUsed = 1
+            starsShown = 3
+            if case .level = mode { newRegular = Regulars.all[1] }
+            if case .daily = mode {
+                dailyReward = true
+                offerReminder = true
+            }
             solved = true
         }
         #endif
     }
 
     private func enter(_ digit: Int) {
-        guard let selected, !solved else { return }
+        guard let cell = selected, !solved, board.isEditable(cell) else { return }
         hintMessage = nil
         if notesMode {
-            board.toggleNote(digit, at: selected)
-        } else {
-            board.place(digit, at: selected)
-            if board.isWrong(selected) { slips += 1 }
+            board.toggleNote(digit, at: cell)
+            Feedback.placed()
+            changed()
+            return
         }
+        let clashesBefore = board.conflicts()
+        board.place(digit, at: cell)
+        let placed = board.values[cell] != 0
+        if placed, board.isWrong(cell) { slips += 1 }
         changed()
+        guard placed, !solved else { return }
+        if board.conflicts().subtracting(clashesBefore).isEmpty == false {
+            Feedback.clash()
+            bounce([cell])
+        } else if let run = board.completedRun(at: cell) {
+            Feedback.guestFull()
+            AccessibilityNotification.Announcement(String(localized: "Guest \(run.sum) is full")).post()
+            cheer()
+            let index = board.puzzle.runs.firstIndex(of: run)
+            bounce(Set(run.cells), runs: index.map { [$0] } ?? [])
+        } else {
+            Feedback.placed()
+            bounce([cell])
+        }
+        if progress.state.autoAdvance, let next = board.nextEmpty(after: cell) {
+            selected = next
+        }
+    }
+
+    /// Warm-up lunches only, on an untouched board: select a plate whose two clues leave one
+    /// digit and say why. Costs no hint; it teaches the one move the whole game rests on.
+    private func coach() {
+        guard case .level(let number) = mode, board.isEmpty else { return }
+        if number > 3 {
+            let puzzle = board.puzzle
+            if puzzle.tier != .intro, PackStore.shared.isFirstOfTier(number) {
+                hintMessage = String(localized: "New on the menu: \(puzzle.rows - 1) by \(puzzle.cols - 1) lunches. Same rules, more guests.")
+            }
+            return
+        }
+        guard let hint = board.hint(), hint.kind == .crossing else { return }
+        selected = hint.cell
+        let parts = board.puzzle.runs(through: hint.cell).map { run in
+            run.across
+                ? String(localized: "Across, \(run.cells.count) plates make \(run.sum).")
+                : String(localized: "Down, \(run.cells.count) plates make \(run.sum).")
+        }
+        hintMessage = String(localized: "Start here.") + " " + parts.joined(separator: " ") + " "
+            + String(localized: "Which digit fits both?")
+    }
+
+    private func autoNotes(_ cell: Int) {
+        guard !solved else { return }
+        selected = cell
+        hintMessage = nil
+        if board.fillNotes(at: cell) {
+            Feedback.notes()
+            changed()
+        }
+    }
+
+    private func revealStars() {
+        Task { @MainActor in
+            for index in 1...earnedStars {
+                try? await Task.sleep(nanoseconds: index == 1 ? 450_000_000 : 280_000_000)
+                starsShown = index
+                Feedback.placed()
+            }
+        }
+    }
+
+    private func askForReminder() {
+        Task { @MainActor in
+            guard await Reminders.requestPermission() else {
+                offerReminder = false
+                return
+            }
+            progress.setReminders(true)
+            progress.refreshReminders()
+            withAnimation { reminderSet = true }
+        }
+    }
+
+    private func bounce(_ plates: Set<Int>, runs: Set<Int> = []) {
+        let next = BoardPulse(plates: plates, runs: runs, start: Date())
+        pulse = next
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(BoardPulse.duration * 1_000_000_000) + 50_000_000)
+            if pulse == next { pulse = nil }
+        }
+    }
+
+    private func cheer() {
+        cheering = true
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            cheering = false
+        }
     }
 
     private func changed() {
@@ -430,16 +589,23 @@ struct GameView: View {
 
     private func finish() {
         let puzzle = board.puzzle
+        let servedBefore = progress.state.solvedCount
         switch mode {
         case .level(let number):
             newBest = progress.completeLevel(number, puzzle: puzzle, seconds: seconds)
             Track.levelCompleted(number, tier: puzzle.tier.rawValue, seconds: seconds, hints: hintsUsed)
         case .daily(let day):
+            dailyReward = !progress.isDailyDone(day)
             newBest = progress.completeDaily(day, puzzle: puzzle, seconds: seconds)
             Track.dailyCompleted(tier: puzzle.tier.rawValue, seconds: seconds, hints: hintsUsed,
                                  streak: progress.dailyStreak())
+            offerReminder = !progress.state.reminders && !progress.state.reminderOffered
+            progress.markReminderOffered()
+            progress.refreshReminders()
         }
         progress.recordStars(earnedStars, for: puzzle.id)
+        newRegular = Regulars.newcomers(before: servedBefore, after: progress.state.solvedCount).last
+        if let newRegular { Track.regularJoined(newRegular.id, served: progress.state.solvedCount) }
         if case .daily = mode { GameCenter.shared.submitDaily(seconds: seconds, hints: hintsUsed) }
         GameCenter.shared.submitTotals()
         if NoAdsOffer.isDue, !store.noAds {
@@ -447,7 +613,11 @@ struct GameView: View {
             NoAdsOffer.markOffered()
         }
         selected = nil
+        Feedback.solved()
+        AccessibilityNotification.Announcement(String(localized: "Everyone's full!")).post()
+        starsShown = 0
         withAnimation(.easeOut(duration: 0.25)) { solved = true }
+        revealStars()
     }
 
     private func next(after number: Int) {
@@ -456,17 +626,25 @@ struct GameView: View {
                 dismiss()
                 return
             }
-            mode = .level(number + 1)
-            board = Board(puzzle: puzzle, saved: progress.saved(for: puzzle.id))
-            seconds = progress.saved(for: puzzle.id)?.seconds ?? 0
-            selected = nil
-            notesMode = false
-            hintMessage = nil
-            hintsUsed = 0
-            slips = 0
-            newBest = false
-            offerNoAds = false
-            solved = false
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) {
+                mode = .level(number + 1)
+                board = Board(puzzle: puzzle, saved: progress.saved(for: puzzle.id))
+                seconds = progress.saved(for: puzzle.id)?.seconds ?? 0
+                selected = nil
+                notesMode = false
+                hintMessage = nil
+                hintsUsed = 0
+                slips = 0
+                newBest = false
+                offerNoAds = false
+                dailyReward = false
+                offerReminder = false
+                reminderSet = false
+                newRegular = nil
+                starsShown = 0
+                solved = false
+            }
+            coach()
             Ads.shared.levelOpened(number + 1, noAds: store.noAds)
             Track.levelStarted(number + 1, tier: puzzle.tier.rawValue)
         }

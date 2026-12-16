@@ -33,6 +33,12 @@ final class PackStore {
         return Tier(rawValue: levels[(number - 1) % levels.count].tier)
     }
 
+    /// The first ladder level of its tier, so the counter can say the grid just got bigger.
+    func isFirstOfTier(_ number: Int) -> Bool {
+        guard number >= 1, number <= levels.count, let tier = tier(ofLevel: number) else { return false }
+        return !(1..<number).contains { self.tier(ofLevel: $0) == tier }
+    }
+
     /// The puzzle for a calendar day ("2027-01-15"). Days outside the bundled range
     /// borrow one from inside it, the same one for everybody.
     func daily(_ day: String) -> Puzzle? {

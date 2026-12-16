@@ -80,12 +80,22 @@ final class ProgressTests: XCTestCase {
         XCTAssertTrue(store.isDailyDone("2027-01-10"))
     }
 
+    func testDailyGivesAHintOnce() {
+        let (store, _) = fresh()
+        let start = store.state.hints
+        store.completeDaily("2027-01-10", puzzle: small(), seconds: 50)
+        XCTAssertEqual(store.state.hints, start + ProgressStore.dailyRewardHints)
+        store.completeDaily("2027-01-10", puzzle: small(), seconds: 40)
+        XCTAssertEqual(store.state.hints, start + ProgressStore.dailyRewardHints, "replaying the same day gives nothing")
+    }
+
     func testStars() {
         XCTAssertEqual(ProgressStore.stars(hints: 0, slips: 0), 3)
         XCTAssertEqual(ProgressStore.stars(hints: 2, slips: 0), 2)
         XCTAssertEqual(ProgressStore.stars(hints: 1, slips: 4), 1)
         let (store, defaults) = fresh()
         XCTAssertEqual(store.stars(for: "L-1"), 0)
+        XCTAssertFalse(store.state.reminders)
         store.recordStars(2, for: "L-1")
         store.recordStars(1, for: "L-1")
         XCTAssertEqual(store.stars(for: "L-1"), 2, "the best result is kept")
@@ -125,5 +135,33 @@ final class ProgressTests: XCTestCase {
         XCTAssertFalse(AdPolicy.mayStartAds(tracking: .notDetermined))
         XCTAssertTrue(AdPolicy.allowsPersonalizedAds(tracking: .authorized))
         XCTAssertFalse(AdPolicy.allowsPersonalizedAds(tracking: .denied))
+    }
+    func testReminderDates() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Istanbul")!
+        let morning = calendar.date(from: DateComponents(year: 2027, month: 1, day: 5, hour: 9))!
+        let late = calendar.date(from: DateComponents(year: 2027, month: 1, day: 5, hour: 21))!
+
+        let open = Reminders.fireDates(todayDone: false, now: morning, calendar: calendar)
+        XCTAssertEqual(open.count, Reminders.daysAhead)
+        XCTAssertEqual(calendar.component(.day, from: open[0]), 5, "today's special still waits")
+        XCTAssertEqual(calendar.component(.hour, from: open[0]), Reminders.hour)
+
+        let done = Reminders.fireDates(todayDone: true, now: morning, calendar: calendar)
+        XCTAssertEqual(calendar.component(.day, from: done[0]), 6, "a finished day gets no nudge")
+        XCTAssertEqual(done.count, Reminders.daysAhead)
+
+        let after = Reminders.fireDates(todayDone: false, now: late, calendar: calendar)
+        XCTAssertEqual(calendar.component(.day, from: after[0]), 6, "never in the past")
+    }
+
+    func testReminderSwitch() {
+        let (store, defaults) = fresh()
+        XCTAssertFalse(store.state.reminders)
+        XCTAssertFalse(store.state.reminderOffered)
+        store.markReminderOffered()
+        XCTAssertTrue(store.state.reminderOffered)
+        store.setReminders(true)
+        XCTAssertTrue(ProgressStore(defaults: defaults).state.reminders)
     }
 }

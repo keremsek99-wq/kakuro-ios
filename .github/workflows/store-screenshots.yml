@@ -1,0 +1,27 @@
+# Replaces the 6.9 inch iPhone screenshots of the editable App Store version
+# with store/screenshots/out/*.png. Manual only; touches nothing that is in review or live.
+name: store-screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      locales:
+        description: Space separated locales
+        default: en-US
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload screenshots
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_APP_ID: "6847579057"
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pyjwt cryptography requests
+          printf '%s' "$ASC_KEY_P8" | sed 's/\\n/\n/g' > "$RUNNER_TEMP/key.p8"
+          ASC_KEY_PATH="$RUNNER_TEMP/key.p8" python3 .github/scripts/store_screenshots.py store/screenshots/out ${{ inputs.locales }}

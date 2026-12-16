@@ -27,7 +27,8 @@ SHAPES = {
     "intro": (5, 5, 0.20),
     "easy": (6, 6, 0.20),
     "medium": (8, 8, 0.22),
-    "hard": (10, 10, 0.24),
+    # 9 x 9 keeps plates at least ~37 pt wide on a 6.1-inch phone.
+    "hard": (9, 9, 0.24),
 }
 INTRO_LEVELS = 12
 

@@ -45,6 +45,10 @@ enum Track {
                                              "hints": "\(hints)", "streak": "\(streak)"])
     }
 
+    static func regularJoined(_ id: Int, served: Int) {
+        Analytics.signal("Regular.joined", ["regular": "\(id)", "served": "\(served)"])
+    }
+
     static func hintUsed(kind: String, level: Int) {
         Analytics.signal("Hint.used", ["kind": kind, "level": "\(level)"])
     }

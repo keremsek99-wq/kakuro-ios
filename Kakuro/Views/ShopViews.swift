@@ -156,6 +156,7 @@ struct SettingsView: View {
     @EnvironmentObject private var store: Store
     @Environment(\.dismiss) private var dismiss
     @State private var showTrackingHelp = false
+    @State private var showNotificationHelp = false
 
     var body: some View {
         NavigationStack {
@@ -166,6 +167,35 @@ struct SettingsView: View {
                         set: { progress.setShowMistakes($0) }))
                 } footer: {
                     Text("Off: only repeats and wrong sums are marked, as on paper.")
+                }
+                Section {
+                    Toggle("Jump to the next plate", isOn: Binding(
+                        get: { progress.state.autoAdvance },
+                        set: { progress.setAutoAdvance($0) }))
+                    Toggle("Sounds", isOn: Binding(
+                        get: { progress.state.sound },
+                        set: { progress.setSound($0); Sounds.enabled = $0 }))
+                }
+                Section {
+                    Toggle("Daily special reminder", isOn: Binding(
+                        get: { progress.state.reminders },
+                        set: { on in
+                            guard on else {
+                                progress.setReminders(false)
+                                progress.refreshReminders()
+                                return
+                            }
+                            Task {
+                                if await Reminders.requestPermission() {
+                                    progress.setReminders(true)
+                                    progress.refreshReminders()
+                                } else {
+                                    showNotificationHelp = true
+                                }
+                            }
+                        }))
+                } footer: {
+                    Text("One nudge in the evening, only on days the special is still waiting.")
                 }
                 Section {
                     Button("Leaderboards") { GameCenter.shared.showLeaderboards() }
@@ -191,6 +221,16 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
+            }
+            .alert("Notifications are off", isPresented: $showNotificationHelp) {
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Turn on notifications for Otto's Counter in iOS Settings to get the reminder.")
             }
             .alert("Ad tracking", isPresented: $showTrackingHelp) {
                 Button("OK", role: .cancel) {}
