@@ -133,6 +133,14 @@ jobs:
             UDID=$UDID_MAIN
           fi
 
+      - name: Keep full-size screenshots for store images
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-shots
+          path: shots/*.png
+          retention-days: 30
+
       - name: Publish screenshots to ci-screenshots branch
         if: success()
         continue-on-error: true
