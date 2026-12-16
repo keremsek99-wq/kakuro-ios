@@ -2313,6 +2313,46 @@
         }
       }
     },
+    "New on the menu: a %lld by %lld counter. Same rules, more guests.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menüde yeni: %1$lld × %2$lld tezgâh. Kurallar aynı, misafir daha çok."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu auf der Karte: eine Theke mit %1$lld mal %2$lld. Gleiche Regeln, mehr Gäste."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau au menu : un comptoir de %1$lld sur %2$lld. Mêmes règles, plus de clients."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo en el menú: un mostrador de %1$lld por %2$lld. Mismas reglas, más clientes."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新メニュー：%1$lld×%2$lld のカウンター。ルールは同じ、お客さんがふえるよ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 메뉴: %1$lld×%2$lld 카운터. 규칙은 같고 손님이 더 많아요."
+          }
+        }
+      }
+    },
     "Next lunch · %lld": {
       "localizations": {
         "tr": {

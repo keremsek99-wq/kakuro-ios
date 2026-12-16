@@ -473,8 +473,15 @@ struct GameView: View {
     /// Warm-up lunches only, on an untouched board: select a plate whose two clues leave one
     /// digit and say why. Costs no hint; it teaches the one move the whole game rests on.
     private func coach() {
-        guard case .level(let number) = mode, number <= 3, board.isEmpty,
-              let hint = board.hint(), hint.kind == .crossing else { return }
+        guard case .level(let number) = mode, board.isEmpty else { return }
+        if number > 3 {
+            let puzzle = board.puzzle
+            if puzzle.tier != .intro, PackStore.shared.isFirstOfTier(number) {
+                hintMessage = String(localized: "New on the menu: a \(puzzle.rows - 1) by \(puzzle.cols - 1) counter. Same rules, more guests.")
+            }
+            return
+        }
+        guard let hint = board.hint(), hint.kind == .crossing else { return }
         selected = hint.cell
         let parts = board.puzzle.runs(through: hint.cell).map { run in
             run.across

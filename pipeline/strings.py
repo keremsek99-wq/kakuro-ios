@@ -269,6 +269,11 @@ S = {
     "Remind me about tomorrow's special": dict(tr="Yarınki menüyü hatırlat", de="An das Tagesgericht von morgen erinnern", fr="Me rappeler le plat de demain",
                                               es="Recordarme el plato de mañana", ja="明日のおすすめをお知らせ", ko="내일 메뉴 알려줘"),
 
+    "New on the menu: a %lld by %lld counter. Same rules, more guests.": dict(
+        tr="Menüde yeni: %1$lld × %2$lld tezgâh. Kurallar aynı, misafir daha çok.", de="Neu auf der Karte: eine Theke mit %1$lld mal %2$lld. Gleiche Regeln, mehr Gäste.",
+        fr="Nouveau au menu : un comptoir de %1$lld sur %2$lld. Mêmes règles, plus de clients.", es="Nuevo en el menú: un mostrador de %1$lld por %2$lld. Mismas reglas, más clientes.",
+        ja="新メニュー：%1$lld×%2$lld のカウンター。ルールは同じ、お客さんがふえるよ。", ko="새 메뉴: %1$lld×%2$lld 카운터. 규칙은 같고 손님이 더 많아요."),
+
     # VoiceOver
     "Guest %lld is full": dict(tr="%lld isteyen misafir doydu", de="Gast %lld ist satt", fr="Le client %lld est rassasié", es="El cliente %lld está lleno", ja="%lld のお客さんがまんぷく", ko="%lld 손님이 배불러요"),
     "Row %lld, column %lld": dict(tr="Satır %1$lld, sütun %2$lld", de="Zeile %1$lld, Spalte %2$lld", fr="Ligne %1$lld, colonne %2$lld", es="Fila %1$lld, columna %2$lld",

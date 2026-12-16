@@ -15,6 +15,15 @@ final class PackTests: XCTestCase {
 
     /// Every bundled level parses and can be finished by the hint logic alone:
     /// propagation leaves exactly the solution, with no guessing.
+    func testFirstOfTier() {
+        let packs = PackStore.shared
+        XCTAssertTrue(packs.isFirstOfTier(1))
+        XCTAssertFalse(packs.isFirstOfTier(2))
+        XCTAssertTrue(packs.isFirstOfTier(13), "easy starts after the warm-up")
+        let firsts = (1...packs.levelCount).filter { packs.isFirstOfTier($0) }
+        XCTAssertEqual(firsts.count, Tier.allCases.count, "each tier opens once")
+    }
+
     func testEveryLevelIsSolvableByLogic() {
         let packs = PackStore.shared
         for number in 1...packs.levelCount {
