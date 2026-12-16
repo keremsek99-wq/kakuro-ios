@@ -30,6 +30,8 @@ struct GameView: View {
     /// The solved card offers the evening nudge (first daily special only).
     @State private var offerReminder = false
     @State private var reminderSet = false
+    /// A guest who got a usual seat with this lunch.
+    @State private var newRegular: Regular?
 
     private let demoSolved: Bool
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -340,7 +342,9 @@ struct GameView: View {
                         stat("\(hintsUsed)", "hints")
                         stat("\(slips)", "slips")
                     }
-                    if earnedStars < 3 {
+                    if let newRegular {
+                        NewRegularBanner(regular: newRegular)
+                    } else if earnedStars < 3 {
                         Text(hintsUsed > 0 ? "No hints next time earns another star." : "No wrong digits next time earns another star.")
                             .font(Theme.body(15, weight: .semibold))
                             .foregroundStyle(Theme.soft)
@@ -430,6 +434,7 @@ struct GameView: View {
             seconds = 187
             hintsUsed = 1
             starsShown = 3
+            if case .level = mode { newRegular = Regulars.all[1] }
             if case .daily = mode {
                 dailyReward = true
                 offerReminder = true
@@ -584,6 +589,7 @@ struct GameView: View {
 
     private func finish() {
         let puzzle = board.puzzle
+        let servedBefore = progress.state.solvedCount
         switch mode {
         case .level(let number):
             newBest = progress.completeLevel(number, puzzle: puzzle, seconds: seconds)
@@ -598,6 +604,8 @@ struct GameView: View {
             progress.refreshReminders()
         }
         progress.recordStars(earnedStars, for: puzzle.id)
+        newRegular = Regulars.newcomers(before: servedBefore, after: progress.state.solvedCount).last
+        if let newRegular { Track.regularJoined(newRegular.id, served: progress.state.solvedCount) }
         if case .daily = mode { GameCenter.shared.submitDaily(seconds: seconds, hints: hintsUsed) }
         GameCenter.shared.submitTotals()
         if NoAdsOffer.isDue, !store.noAds {
@@ -632,6 +640,7 @@ struct GameView: View {
                 dailyReward = false
                 offerReminder = false
                 reminderSet = false
+                newRegular = nil
                 starsShown = 0
                 solved = false
             }

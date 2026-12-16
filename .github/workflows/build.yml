@@ -120,6 +120,7 @@ jobs:
           shot 15-home-ja 6 -seedState sample -screen home -AppleLanguages "(ja)" -AppleLocale ja_JP
           shot 16-solved-de 6 -seedState sample -screen solved -level 37 -AppleLanguages "(de)" -AppleLocale de_DE
           shot 19-daily-solved 6 -seedState sample -screen daily-solved
+          shot 20-regulars 6 -seedState sample -screen regulars
           # The smallest supported screen: does the keypad still fit under the board?
           SE=$(xcrun simctl list devices available | grep -m1 -E "iPhone SE|iPhone 16e" | grep -oE "[0-9A-F-]{36}" || true)
           if [ -n "$SE" ]; then

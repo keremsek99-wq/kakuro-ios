@@ -283,6 +283,100 @@
         }
       }
     },
+    "%lld more lunches until the next regular.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıradaki müdavime %lld öğle yemeği kaldı."
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Noch %lld Mittagessen bis zum nächsten Stammgast."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Noch %lld Mittagessen bis zum nächsten Stammgast."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Encore %lld déjeuner avant le prochain habitué."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Encore %lld déjeuners avant le prochain habitué."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Falta %lld almuerzo para el próximo cliente fijo."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Faltan %lld almuerzos para el próximo cliente fijo."
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の常連さんまで、あとランチ %lld 回。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 단골손님까지 점심 %lld번 남았어요."
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more lunch until the next regular."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more lunches until the next regular."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld of 3 stars": {
       "localizations": {
         "tr": {
@@ -1139,6 +1233,46 @@
         }
       }
     },
+    "Big appetite, small plates. Don't ask.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İştah büyük, tabaklar küçük. Sorma."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Großer Hunger, kleine Teller. Frag nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gros appétit, petites assiettes. Ne demande pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mucho apetito, platos pequeños. No preguntes."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "食欲は大きく、お皿は小さく。聞かないで。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "식욕은 크게, 접시는 작게. 묻지 마요."
+          }
+        }
+      }
+    },
     "Daily done": {
       "localizations": {
         "tr": {
@@ -1579,6 +1713,46 @@
         }
       }
     },
+    "Every regular has a seat. Otto is very proud.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her müdavimin bir yeri var. Otto çok gururlu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Stammgast hat seinen Platz. Otto ist sehr stolz."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque habitué a sa place. Otto est très fier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada cliente fijo tiene su sitio. Otto está muy orgulloso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常連さん全員の席がそろいました。オットーはとても誇らしげ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단골손님 모두 자리가 생겼어요. 오토가 아주 뿌듯해해요."
+          }
+        }
+      }
+    },
     "Everyone's full!": {
       "localizations": {
         "tr": {
@@ -1833,6 +2007,46 @@
         }
       }
     },
+    "Hard lunches are the best lunches.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En iyi öğle yemeği zor olanıdır."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwere Mittagessen sind die besten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les déjeuners difficiles sont les meilleurs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los almuerzos difíciles son los mejores."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "むずかしいランチこそ最高のランチ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어려운 점심이 제일 맛있어요."
+          }
+        }
+      }
+    },
     "Hint": {
       "localizations": {
         "tr": {
@@ -1989,6 +2203,260 @@
           "stringUnit": {
             "state": "translated",
             "value": "플레이 방법"
+          }
+        }
+      }
+    },
+    "I came for the soup. I stay for the arithmetic.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çorba için geldim. Hesap için kalıyorum."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich kam wegen der Suppe. Ich bleibe wegen der Rechnerei."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je suis venu pour la soupe. Je reste pour le calcul."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vine por la sopa. Me quedo por las cuentas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スープ目当てで来て、計算が楽しくて居つきました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수프 먹으러 왔다가 계산이 좋아서 남았어요."
+          }
+        }
+      }
+    },
+    "I count my peas. Every single one.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezelyelerimi sayarım. Tek tek."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich zähle meine Erbsen. Jede einzelne."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je compte mes petits pois. Un par un."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuento mis guisantes. Uno por uno."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "豆は数えるの。ひとつ残らずね。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완두콩은 세어 먹어요. 하나도 빠짐없이."
+          }
+        }
+      }
+    },
+    "I take the window seat and do the sums in my head.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cam kenarına oturur, toplamları kafamdan yaparım."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich nehme den Fensterplatz und rechne im Kopf."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je prends la place près de la fenêtre et je calcule de tête."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me siento junto a la ventana y sumo de cabeza."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窓ぎわの席で、頭の中で足し算するの。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "창가 자리에 앉아 머릿속으로 더해요."
+          }
+        }
+      }
+    },
+    "I'll know it's right when it adds up.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toplamı tutunca doğru olduğunu anlarım."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn die Summe stimmt, weiß ich, dass es richtig ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je saurai que c'est juste quand le compte sera bon."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabré que está bien cuando cuadre la suma."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合計が合えば、正解だってわかるの。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "합이 맞으면 맞는 거예요."
+          }
+        }
+      }
+    },
+    "Joins at %lld lunches": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld öğle yemeğinde gelir"
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Kommt nach %lld Mittagessen"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Kommt nach %lld Mittagessen"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Arrive après %lld déjeuner"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Arrive après %lld déjeuners"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Llega a los %lld almuerzo"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Llega a los %lld almuerzos"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ランチ %lld 回で来店"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "점심 %lld번째에 와요"
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Joins at %lld lunch"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Joins at %lld lunches"
+                }
+              }
+            }
           }
         }
       }
@@ -2313,6 +2781,46 @@
         }
       }
     },
+    "Never two of the same thing. House rule.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aynı şeyden asla iki tane yok. Ev kuralı."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie zweimal dasselbe. Hausregel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jamais deux fois la même chose. Règle de la maison."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca dos veces lo mismo. Norma de la casa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じものは二つ頼まない。お店のルールだよ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "같은 건 두 번 안 시켜요. 가게 규칙이죠."
+          }
+        }
+      }
+    },
     "New on the menu: %lld by %lld lunches. Same rules, more guests.": {
       "localizations": {
         "tr": {
@@ -2349,6 +2857,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "새 메뉴: %1$lld×%2$lld 점심. 규칙은 같고 손님이 더 많아요."
+          }
+        }
+      }
+    },
+    "New regular: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni müdavim: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Stammgast: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvel habitué : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo cliente fijo: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい常連さん：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 단골손님: %@"
           }
         }
       }
@@ -2993,6 +3541,46 @@
         }
       }
     },
+    "One plate, one digit, no fuss.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir tabak, bir rakam, telaş yok."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Teller, eine Ziffer, kein Theater."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une assiette, un chiffre, pas de chichis."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un plato, un dígito, sin líos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一皿に数字ひとつ。それだけ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 접시에 숫자 하나, 간단하게."
+          }
+        }
+      }
+    },
     "One purchase, yours for good on every device with this Apple ID. Ads you choose to watch for extra hints stay available.": {
       "localizations": {
         "tr": {
@@ -3367,6 +3955,46 @@
         }
       }
     },
+    "Otto, you remembered my order!": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otto, siparişimi hatırladın!"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otto, du hast meine Bestellung behalten!"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otto, tu te souviens de ma commande !"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Otto, te acordaste de mi pedido!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オットー、わたしの注文おぼえててくれたの！"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오토, 내 주문 기억했네요!"
+          }
+        }
+      }
+    },
     "Put a digit from 1 to 9 on every plate.": {
       "localizations": {
         "tr": {
@@ -3403,6 +4031,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "모든 접시에 1부터 9까지 숫자를 하나씩 놓아요."
+          }
+        }
+      }
+    },
+    "Regulars": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Müdavimler"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stammgäste"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habitués"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clientes fijos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常連さん"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단골손님"
+          }
+        }
+      }
+    },
+    "Regulars, %lld of %lld": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Müdavimler, %1$lld / %2$lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stammgäste, %1$lld von %2$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habitués, %1$lld sur %2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clientes fijos, %1$lld de %2$lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常連さん %1$lld / %2$lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단골손님 %2$lld명 중 %1$lld명"
           }
         }
       }
@@ -3607,6 +4315,46 @@
         }
       }
     },
+    "Same as yesterday, please. Exactly the same.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dünkünün aynısı lütfen. Tıpatıp aynısı."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie gestern, bitte. Genau wie gestern."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comme hier, s'il te plaît. Exactement pareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo mismo que ayer, por favor. Exactamente igual."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "きのうと同じのを。まったく同じのをね。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어제랑 같은 걸로요. 똑같이요."
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "tr": {
@@ -3643,6 +4391,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "설정"
+          }
+        }
+      }
+    },
+    "Seventeen in two? Eight and nine. Always.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki tabakta on yedi mi? Sekiz ve dokuz. Her zaman."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siebzehn in zwei? Acht und neun. Immer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dix-sept en deux ? Huit et neuf. Toujours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Diecisiete en dos? Ocho y nueve. Siempre."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2皿で17？ 8と9。いつもそう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "두 칸에 17? 8이랑 9. 언제나요."
           }
         }
       }
@@ -4243,6 +5031,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "알림을 받으려면 iOS 설정에서 Otto's Counter 알림을 켜 주세요."
+          }
+        }
+      }
+    },
+    "Two hundred and fifty lunches. Who's counting? I am.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki yüz elli öğle yemeği. Kim sayıyor? Ben."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zweihundertfünfzig Mittagessen. Wer zählt mit? Ich."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deux cent cinquante déjeuners. Qui compte ? Moi."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doscientos cincuenta almuerzos. ¿Quién lleva la cuenta? Yo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ランチ250回。だれが数えてるって？ わたしだよ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "점심 250번. 누가 세냐고요? 제가요."
           }
         }
       }

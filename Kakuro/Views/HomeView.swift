@@ -25,6 +25,7 @@ struct HomeView: View {
     @State private var showHints = false
     @State private var showNoAds = false
     @State private var showSettings = false
+    @State private var showRegulars = false
     @State private var openedDebug = false
 
     private var today: String { PackStore.dayString() }
@@ -51,6 +52,9 @@ struct HomeView: View {
             HintShopView().environmentObject(progress).environmentObject(store)
         }
         .sheet(isPresented: $showNoAds) { NoAdsView().environmentObject(store) }
+        .sheet(isPresented: $showRegulars) {
+            RegularsView().environmentObject(progress)
+        }
         .sheet(isPresented: $showSettings) {
             SettingsView().environmentObject(progress).environmentObject(store)
         }
@@ -82,6 +86,8 @@ struct HomeView: View {
                 header
                     .padding(.horizontal, 18)
                     .padding(.top, 6)
+                regularsButton
+                    .position(x: 66, y: 92)
             }
         }
     }
@@ -114,6 +120,26 @@ struct HomeView: View {
             .buttonStyle(ChunkyButtonStyle(fill: .white, radius: 19, depth: 4))
             .accessibilityLabel(Text("Settings"))
         }
+    }
+
+    private var regularsButton: some View {
+        let joined = Regulars.joined(served: progress.state.solvedCount)
+        return Button {
+            showRegulars = true
+        } label: {
+            HStack(spacing: 4) {
+                RegularFace(regular: joined.last ?? Regulars.all[0], joined: !joined.isEmpty)
+                    .frame(width: 30, height: 30)
+                Text("\(joined.count)/\(Regulars.all.count)")
+                    .font(Theme.body(15, weight: .heavy).monospacedDigit())
+                    .foregroundStyle(Theme.dark)
+            }
+            .padding(.leading, 6)
+            .padding(.trailing, 12)
+            .frame(height: 38)
+        }
+        .buttonStyle(ChunkyButtonStyle(fill: .white, radius: 19, depth: 4))
+        .accessibilityLabel(Text("Regulars, \(joined.count) of \(Regulars.all.count)"))
     }
 
     private var summary: String {
@@ -313,6 +339,7 @@ struct HomeView: View {
         case "noads": showNoAds = true
         case "howto": showHowTo = true
         case "settings": showSettings = true
+        case "regulars": showRegulars = true
         default: break
         }
     }

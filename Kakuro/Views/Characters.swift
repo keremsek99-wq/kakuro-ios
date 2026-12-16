@@ -163,3 +163,107 @@ enum Guest {
         }
     }
 }
+
+/// A regular's face with their accessory. Not joined yet: a plain shape with a question mark.
+struct RegularFace: View {
+    let regular: Regular
+    var joined = true
+
+    var body: some View {
+        Canvas { context, size in
+            let r = min(size.width, size.height) * 0.33
+            let center = CGPoint(x: size.width / 2, y: size.height * 0.56)
+            guard joined else {
+                Guest.draw(in: &context, center: center, radius: r, fur: Theme.dim, mood: .full)
+                let mark = Text("?").font(.system(size: r * 1.1, weight: .heavy, design: .rounded)).foregroundColor(Theme.soft)
+                context.fill(Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: 2 * r, height: 2 * r)),
+                             with: .color(Theme.dim))
+                context.draw(mark, at: center)
+                return
+            }
+            Guest.draw(in: &context, center: center, radius: r, fur: Theme.fur[regular.fur % Theme.fur.count], mood: .full)
+            Guest.drawAccessory(regular.accessory, in: &context, center: center, radius: r)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+extension Guest {
+    static func drawAccessory(_ accessory: Regular.Accessory, in context: inout GraphicsContext,
+                              center c: CGPoint, radius r: CGFloat) {
+        let line = Color(uiColor: UIColor(hex: 0x2B1A10))
+        func circle(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat) -> Path {
+            Path(ellipseIn: CGRect(x: c.x + x - radius, y: c.y + y - radius, width: 2 * radius, height: 2 * radius))
+        }
+        /// The top half of a dome sitting on the head, for hats.
+        func dome(radius: CGFloat, base: CGFloat) -> Path {
+            var path = Path()
+            path.addArc(center: CGPoint(x: c.x, y: c.y + base), radius: radius,
+                        startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
+            path.closeSubpath()
+            return path
+        }
+        switch accessory {
+        case .none:
+            break
+        case .glasses:
+            let stroke = StrokeStyle(lineWidth: max(1, r * 0.1))
+            for side: CGFloat in [-1, 1] {
+                context.stroke(circle(side * 0.38 * r, -0.16 * r, 0.25 * r), with: .color(line), style: stroke)
+            }
+            var bridge = Path()
+            bridge.move(to: CGPoint(x: c.x - 0.13 * r, y: c.y - 0.18 * r))
+            bridge.addLine(to: CGPoint(x: c.x + 0.13 * r, y: c.y - 0.18 * r))
+            context.stroke(bridge, with: .color(line), style: stroke)
+        case .bow:
+            for side: CGFloat in [-1, 1] {
+                context.fill(circle(0.62 * r + side * 0.2 * r, -0.95 * r, 0.2 * r), with: .color(Theme.coral))
+            }
+            context.fill(circle(0.62 * r, -0.95 * r, 0.1 * r), with: .color(Theme.coralEdge))
+        case .beanie:
+            context.fill(dome(radius: 1.0 * r, base: -0.36 * r), with: .color(Theme.teal))
+            context.fill(Path(roundedRect: CGRect(x: c.x - 1.04 * r, y: c.y - 0.52 * r, width: 2.08 * r, height: 0.24 * r),
+                              cornerRadius: 0.1 * r), with: .color(Theme.tealEdge))
+            context.fill(circle(0, -1.38 * r, 0.2 * r), with: .color(Theme.cream))
+        case .flower:
+            for index in 0..<5 {
+                let angle = Double(index) * 2 * .pi / 5
+                context.fill(circle(-0.62 * r + 0.18 * r * CGFloat(cos(angle)), -0.95 * r + 0.18 * r * CGFloat(sin(angle)), 0.13 * r),
+                             with: .color(.white))
+            }
+            context.fill(circle(-0.62 * r, -0.95 * r, 0.1 * r), with: .color(Theme.yellow))
+        case .scarf:
+            context.fill(Path(roundedRect: CGRect(x: c.x - 0.8 * r, y: c.y + 0.72 * r, width: 1.6 * r, height: 0.34 * r),
+                              cornerRadius: 0.17 * r), with: .color(Theme.coral))
+            context.fill(Path(roundedRect: CGRect(x: c.x + 0.3 * r, y: c.y + 0.86 * r, width: 0.3 * r, height: 0.5 * r),
+                              cornerRadius: 0.1 * r), with: .color(Theme.coralEdge))
+        case .cap:
+            context.fill(Path(ellipseIn: CGRect(x: c.x + 0.1 * r, y: c.y - 0.5 * r, width: 1.05 * r, height: 0.26 * r)),
+                         with: .color(Theme.coralEdge))
+            context.fill(dome(radius: 0.92 * r, base: -0.38 * r), with: .color(Theme.coral))
+            context.fill(circle(0, -1.3 * r, 0.09 * r), with: .color(Theme.coralEdge))
+        case .headphones:
+            var band = Path()
+            band.addArc(center: c, radius: 1.12 * r, startAngle: .degrees(200), endAngle: .degrees(340), clockwise: false)
+            context.stroke(band, with: .color(Theme.dark), style: StrokeStyle(lineWidth: r * 0.16, lineCap: .round))
+            for side: CGFloat in [-1, 1] {
+                context.fill(Path(roundedRect: CGRect(x: c.x + side * 1.0 * r - 0.17 * r, y: c.y - 0.42 * r,
+                                                      width: 0.34 * r, height: 0.6 * r), cornerRadius: 0.15 * r),
+                             with: .color(Theme.teal))
+            }
+        case .crown:
+            var crown = Path()
+            let base = c.y - 0.86 * r
+            crown.move(to: CGPoint(x: c.x - 0.55 * r, y: base))
+            crown.addLine(to: CGPoint(x: c.x - 0.6 * r, y: base - 0.5 * r))
+            crown.addLine(to: CGPoint(x: c.x - 0.28 * r, y: base - 0.24 * r))
+            crown.addLine(to: CGPoint(x: c.x, y: base - 0.6 * r))
+            crown.addLine(to: CGPoint(x: c.x + 0.28 * r, y: base - 0.24 * r))
+            crown.addLine(to: CGPoint(x: c.x + 0.6 * r, y: base - 0.5 * r))
+            crown.addLine(to: CGPoint(x: c.x + 0.55 * r, y: base))
+            crown.closeSubpath()
+            context.fill(crown, with: .color(Theme.yellow))
+            context.stroke(crown, with: .color(Theme.yellowEdge), style: StrokeStyle(lineWidth: max(1, r * 0.06), lineJoin: .round))
+        }
+    }
+}
