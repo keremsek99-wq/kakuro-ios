@@ -8,5 +8,5 @@ python3 render.py                                   # writes out/OttosCounter_6.
 ```
 
 Without a folder, the bundled 644 px screens are upscaled (slightly soft up close).
-With the `store-shots` artifact from the build workflow, the panels use the full-size simulator shots.
+With the `full/` folder of a `ci-screenshots*` branch (the build workflow puts full-size simulator shots there), the panels use those.
 Needs Pillow, Playwright and Chrome (`CHROME` env var for its path). Fonts: Baloo 2 and Nunito (SIL OFL) from Fontsource.
