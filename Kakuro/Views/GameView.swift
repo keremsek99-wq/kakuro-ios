@@ -364,10 +364,12 @@ struct GameView: View {
                         Button {
                             askForReminder()
                         } label: {
-                            Label(String(localized: "Remind me about tomorrow's special"), systemImage: "bell")
+                            Label(String(localized: "Remind me tomorrow"), systemImage: "bell")
                         }
                         .font(Theme.body(16, weight: .bold))
                         .foregroundStyle(Theme.coralEdge)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     }
                     if offerNoAds, !store.noAds {
                         Button(store.removeAdsTitle) { showNoAds = true }
@@ -477,7 +479,7 @@ struct GameView: View {
         if number > 3 {
             let puzzle = board.puzzle
             if puzzle.tier != .intro, PackStore.shared.isFirstOfTier(number) {
-                hintMessage = String(localized: "New on the menu: a \(puzzle.rows - 1) by \(puzzle.cols - 1) counter. Same rules, more guests.")
+                hintMessage = String(localized: "New on the menu: \(puzzle.rows - 1) by \(puzzle.cols - 1) lunches. Same rules, more guests.")
             }
             return
         }

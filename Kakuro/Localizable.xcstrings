@@ -2313,42 +2313,42 @@
         }
       }
     },
-    "New on the menu: a %lld by %lld counter. Same rules, more guests.": {
+    "New on the menu: %lld by %lld lunches. Same rules, more guests.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menüde yeni: %1$lld × %2$lld tezgâh. Kurallar aynı, misafir daha çok."
+            "value": "Menüde yeni: %1$lld × %2$lld öğle yemekleri. Kurallar aynı, misafir daha çok."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neu auf der Karte: eine Theke mit %1$lld mal %2$lld. Gleiche Regeln, mehr Gäste."
+            "value": "Neu auf der Karte: Mittagessen mit %1$lld mal %2$lld. Gleiche Regeln, mehr Gäste."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nouveau au menu : un comptoir de %1$lld sur %2$lld. Mêmes règles, plus de clients."
+            "value": "Nouveau au menu : des déjeuners de %1$lld sur %2$lld. Mêmes règles, plus de clients."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nuevo en el menú: un mostrador de %1$lld por %2$lld. Mismas reglas, más clientes."
+            "value": "Nuevo en el menú: almuerzos de %1$lld por %2$lld. Mismas reglas, más clientes."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "新メニュー：%1$lld×%2$lld のカウンター。ルールは同じ、お客さんがふえるよ。"
+            "value": "新メニュー：%1$lld×%2$lld のランチ。ルールは同じ、お客さんがふえるよ。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "새 메뉴: %1$lld×%2$lld 카운터. 규칙은 같고 손님이 더 많아요."
+            "value": "새 메뉴: %1$lld×%2$lld 점심. 규칙은 같고 손님이 더 많아요."
           }
         }
       }
@@ -3407,42 +3407,42 @@
         }
       }
     },
-    "Remind me about tomorrow's special": {
+    "Remind me tomorrow": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yarınki menüyü hatırlat"
+            "value": "Yarın hatırlat"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "An das Tagesgericht von morgen erinnern"
+            "value": "Morgen erinnern"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Me rappeler le plat de demain"
+            "value": "Me le rappeler demain"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recordarme el plato de mañana"
+            "value": "Recuérdamelo mañana"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "明日のおすすめをお知らせ"
+            "value": "明日お知らせ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "내일 메뉴 알려줘"
+            "value": "내일 알려줘"
           }
         }
       }

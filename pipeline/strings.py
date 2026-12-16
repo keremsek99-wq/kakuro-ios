@@ -266,13 +266,12 @@ S = {
         tr="Menü hâlâ bekliyorsa Otto yarın akşam hatırlatacak.", de="Otto erinnert dich morgen Abend, falls das Tagesgericht noch wartet.",
         fr="Otto te le rappellera demain soir si le plat du jour attend encore.", es="Otto te avisará mañana por la tarde si el plato aún espera.",
         ja="おすすめがまだなら、明日の夕方にオットーがお知らせします。", ko="메뉴가 남아 있으면 내일 저녁에 오토가 알려줄게요."),
-    "Remind me about tomorrow's special": dict(tr="Yarınki menüyü hatırlat", de="An das Tagesgericht von morgen erinnern", fr="Me rappeler le plat de demain",
-                                              es="Recordarme el plato de mañana", ja="明日のおすすめをお知らせ", ko="내일 메뉴 알려줘"),
+    "Remind me tomorrow": dict(tr="Yarın hatırlat", de="Morgen erinnern", fr="Me le rappeler demain", es="Recuérdamelo mañana", ja="明日お知らせ", ko="내일 알려줘"),
 
-    "New on the menu: a %lld by %lld counter. Same rules, more guests.": dict(
-        tr="Menüde yeni: %1$lld × %2$lld tezgâh. Kurallar aynı, misafir daha çok.", de="Neu auf der Karte: eine Theke mit %1$lld mal %2$lld. Gleiche Regeln, mehr Gäste.",
-        fr="Nouveau au menu : un comptoir de %1$lld sur %2$lld. Mêmes règles, plus de clients.", es="Nuevo en el menú: un mostrador de %1$lld por %2$lld. Mismas reglas, más clientes.",
-        ja="新メニュー：%1$lld×%2$lld のカウンター。ルールは同じ、お客さんがふえるよ。", ko="새 메뉴: %1$lld×%2$lld 카운터. 규칙은 같고 손님이 더 많아요."),
+    "New on the menu: %lld by %lld lunches. Same rules, more guests.": dict(
+        tr="Menüde yeni: %1$lld × %2$lld öğle yemekleri. Kurallar aynı, misafir daha çok.", de="Neu auf der Karte: Mittagessen mit %1$lld mal %2$lld. Gleiche Regeln, mehr Gäste.",
+        fr="Nouveau au menu : des déjeuners de %1$lld sur %2$lld. Mêmes règles, plus de clients.", es="Nuevo en el menú: almuerzos de %1$lld por %2$lld. Mismas reglas, más clientes.",
+        ja="新メニュー：%1$lld×%2$lld のランチ。ルールは同じ、お客さんがふえるよ。", ko="새 메뉴: %1$lld×%2$lld 점심. 규칙은 같고 손님이 더 많아요."),
 
     # VoiceOver
     "Guest %lld is full": dict(tr="%lld isteyen misafir doydu", de="Gast %lld ist satt", fr="Le client %lld est rassasié", es="El cliente %lld está lleno", ja="%lld のお客さんがまんぷく", ko="%lld 손님이 배불러요"),
