@@ -160,7 +160,7 @@ def main():
         need(bool(a.get("privacyPolicyUrl")), f'{a["locale"]} privacy policy URL')
     age = call("GET", f'/v1/appInfos/{info["id"]}/ageRatingDeclaration', ok404=True)
     if age and age.get("data"):
-        empty = [k for k, val in age["data"]["attributes"].items() if val is None]
+        empty = [k for k, val in age["data"]["attributes"].items() if val is None and k not in LEAVE]
         need(not empty, "age rating answered" + (f" (empty: {', '.join(empty[:8])})" if empty else ""))
 
     review = call("GET", f'/v1/appStoreVersions/{v["id"]}/appStoreReviewDetail', ok404=True)
