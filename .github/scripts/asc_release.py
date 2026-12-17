@@ -64,8 +64,9 @@ NOTES = ("No sign-in needed. The free version shows an interstitial ad after Lun
          "In-app purchases: No ads (non-consumable), 20 hints and 60 hints (consumable), under Hints and Settings > No ads. "
          "Restore purchase is in Settings.")
 BOOL_KEYS = {"advertising", "gambling", "healthOrWellnessTopics", "lootBox", "messagingAndChat", "parentalControls",
-             "ageAssurance", "unrestrictedWebAccess", "userGeneratedContent", "seventeenPlus"}
-LEAVE = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl"}
+             "ageAssurance", "unrestrictedWebAccess", "userGeneratedContent", "seventeenPlus",
+             "datingAndRelationships", "sharedLocation", "socialMedia", "socialMediaAgeRestricted"}
+LEAVE = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl", "gracRatingClassificationNumber"}
 
 
 def reuse_contact(skip_app):
