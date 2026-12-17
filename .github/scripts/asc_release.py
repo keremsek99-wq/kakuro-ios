@@ -68,6 +68,21 @@ BOOL_KEYS = {"advertising", "gambling", "healthOrWellnessTopics", "lootBox", "me
 LEAVE = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl"}
 
 
+def reuse_contact(skip_app):
+    """The App Review contact from the newest version of another app on this account."""
+    for other in call("GET", "/v1/apps", params={"limit": 50, "fields[apps]": "name"})["data"]:
+        if other["id"] == skip_app:
+            continue
+        for ver in call("GET", f'/v1/apps/{other["id"]}/appStoreVersions', params={"limit": 5})["data"]:
+            rd = call("GET", f'/v1/appStoreVersions/{ver["id"]}/appStoreReviewDetail', ok404=True)
+            a = ((rd or {}).get("data") or {}).get("attributes") or {}
+            keys = ("contactFirstName", "contactLastName", "contactPhone", "contactEmail")
+            if all(a.get(k) for k in keys):
+                print(f'review contact reused from {other["attributes"]["name"]} {ver["attributes"]["versionString"]}')
+                return {k: a[k] for k in keys}
+    return None
+
+
 def fill(app, v, info):
     def show(label, r):
         print(("ok   " if not (isinstance(r, dict) and r.get("error")) else "FAIL ") + label)
@@ -99,6 +114,8 @@ def fill(app, v, info):
     show("content rights", call("PATCH", f"/v1/apps/{app}", json={"data": {"type": "apps", "id": app, "attributes": {"contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"}}}))
     contact = {k: os.environ.get(e, "").strip() for k, e in (("contactFirstName", "REVIEW_FIRST"), ("contactLastName", "REVIEW_LAST"),
                                                               ("contactPhone", "REVIEW_PHONE"), ("contactEmail", "REVIEW_EMAIL"))}
+    if not all(contact.values()):
+        contact = reuse_contact(app) or contact
     attrs = {"notes": NOTES, "demoAccountRequired": False, **{k: x for k, x in contact.items() if x}}
     review = call("GET", f'/v1/appStoreVersions/{v["id"]}/appStoreReviewDetail', ok404=True)
     if review and review.get("data"):
