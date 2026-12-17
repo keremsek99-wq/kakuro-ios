@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: check, fill or submit
+        description: check, fill, submit or update
         default: check
         type: choice
-        options: [check, fill, submit]
+        options: [check, fill, submit, update]
       review_first:
         description: App Review contact first name (fill)
         default: ""

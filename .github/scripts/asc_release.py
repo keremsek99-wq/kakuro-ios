@@ -1,6 +1,9 @@
 """Check or submit the editable App Store version.
 
-usage: asc_release.py check | fill | submit
+usage: asc_release.py check | fill | submit | update
+update : when the live version is out, opens the version in project.yml (MARKETING_VERSION),
+         adds store/whats-new.txt, its newest processed build and Game Center, and submits it.
+         Does nothing while another version is in review.
 fill   : writes the store texts, URLs, category, age rating answers and review details below.
 check  : prints what App Review needs and what is missing. Changes nothing.
 submit : attaches the newest processed build of this version, queues the in-app purchases
@@ -127,9 +130,70 @@ def fill(app, v, info):
     show("review notes" + (" and contact" if all(contact.values()) else " (contact not given)"), r)
 
 
+def marketing_version():
+    for line in open("project.yml"):
+        if "MARKETING_VERSION:" in line:
+            return line.split(":", 1)[1].strip().strip('"')
+    sys.exit("MARKETING_VERSION not found")
+
+
+def update(app):
+    target = marketing_version()
+    versions = call("GET", f"/v1/apps/{app}/appStoreVersions", params={"filter[platform]": "IOS", "limit": 20})["data"]
+    states = {v["attributes"]["versionString"]: v["attributes"].get("appStoreState") for v in versions}
+    print("versions: " + ", ".join(f"{k}={x}" for k, x in states.items()))
+    mine = next((v for v in versions if v["attributes"]["versionString"] == target), None)
+    if mine and mine["attributes"].get("appStoreState") not in EDITABLE:
+        print(f"{target} is already {mine['attributes'].get('appStoreState')}: nothing to do")
+        return
+    busy = [k for k, x in states.items() if k != target and x not in ("READY_FOR_SALE", "REMOVED_FROM_SALE", "DEVELOPER_REMOVED_FROM_SALE", "REPLACED_WITH_NEW_VERSION")]
+    if busy:
+        print("waiting: " + ", ".join(f"{k}={states[k]}" for k in busy))
+        return
+    builds = call("GET", "/v1/builds", params={"filter[app]": app, "filter[preReleaseVersion.version]": target,
+                                                 "filter[processingState]": "VALID", "sort": "-uploadedDate", "limit": 1})["data"]
+    if not builds:
+        print(f"no processed build of {target} yet")
+        return
+    if not mine:
+        r = call("POST", "/v1/appStoreVersions", json={"data": {"type": "appStoreVersions",
+                 "attributes": {"platform": "IOS", "versionString": target, "releaseType": "AFTER_APPROVAL"},
+                 "relationships": {"app": {"data": {"type": "apps", "id": app}}}}})
+        if r.get("error"):
+            sys.exit("could not open the version")
+        mine = r["data"]
+        print(f"opened version {target}")
+    whats_new = open("store/whats-new.txt").read().strip()
+    for loc in call("GET", f'/v1/appStoreVersions/{mine["id"]}/appStoreVersionLocalizations', params={"limit": 50})["data"]:
+        call("PATCH", f'/v1/appStoreVersionLocalizations/{loc["id"]}', json={"data": {"type": "appStoreVersionLocalizations",
+             "id": loc["id"], "attributes": {"whatsNew": whats_new}}})
+    call("PATCH", f'/v1/appStoreVersions/{mine["id"]}/relationships/build', json={"data": {"type": "builds", "id": builds[0]["id"]}})
+    print(f'attached build {builds[0]["attributes"]["version"]}')
+    gc = call("POST", "/v1/gameCenterAppVersions", json={"data": {"type": "gameCenterAppVersions",
+              "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": mine["id"]}}}}})
+    print("game center on version: " + ("added" if not gc.get("error") else "see above (may already be on)"))
+    sub = call("POST", "/v1/reviewSubmissions", json={"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+               "relationships": {"app": {"data": {"type": "apps", "id": app}}}}})
+    if sub.get("error"):
+        sys.exit("could not open a review submission (a draft may already exist)")
+    sid = sub["data"]["id"]
+    item = call("POST", "/v1/reviewSubmissionItems", json={"data": {"type": "reviewSubmissionItems",
+                "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sid}},
+                                  "appStoreVersion": {"data": {"type": "appStoreVersions", "id": mine["id"]}}}}})
+    if item.get("error"):
+        sys.exit("could not add the version to the submission")
+    done = call("PATCH", f"/v1/reviewSubmissions/{sid}", json={"data": {"type": "reviewSubmissions", "id": sid, "attributes": {"submitted": True}}})
+    if done.get("error"):
+        sys.exit("submit refused")
+    print(f"submitted {target} for review")
+
+
 def main():
     mode = sys.argv[1]
     app = os.environ["ASC_APP_ID"]
+    if mode == "update":
+        update(app)
+        return
     versions = call("GET", f"/v1/apps/{app}/appStoreVersions", params={"filter[platform]": "IOS", "limit": 20})["data"]
     v = next((x for x in versions if x["attributes"].get("appStoreState") in EDITABLE), None)
     if not v:
