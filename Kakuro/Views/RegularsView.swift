@@ -11,6 +11,11 @@ struct RegularsView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
+                    if served >= Regulars.all[0].joinsAt {
+                        TimelineView(.everyMinute) { _ in
+                            orderBook(day: PackStore.dayString())
+                        }
+                    }
                     if let next = Regulars.next(served: served) {
                         Text("\(next.joinsAt - served) more lunches until the next regular.")
                             .font(Theme.body(15, weight: .semibold))
@@ -41,8 +46,74 @@ struct RegularsView: View {
         }
     }
 
+    private func orderBook(day: String) -> some View {
+        let stamps = progress.state.keepsakes
+        let guest = Restaurant.weekGuest(day: day)
+        let count = min(Restaurant.weekGoal, Restaurant.weekCount(day: day, keepsakes: stamps))
+        let awards = Restaurant.badges(keepsakes: stamps)
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                RegularFace(regular: guest).frame(width: 50, height: 50)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Weekly guest")
+                        .font(Theme.body(13, weight: .bold))
+                        .foregroundStyle(Theme.tealEdge)
+                    Text(verbatim: guest.name).font(Theme.title(19))
+                }
+                Spacer()
+                ForEach(0..<Restaurant.weekGoal, id: \.self) { step in
+                    Image(systemName: step < count ? "checkmark.seal.fill" : "seal")
+                        .font(.system(size: 21, weight: .bold))
+                        .foregroundStyle(step < count ? Theme.tealEdge : Theme.brown)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(Text("\(count)/\(Restaurant.weekGoal)"))
+            Text(count == Restaurant.weekGoal ? "Badge earned!" : "Complete 3 orders by Sunday to earn a badge.")
+                .font(Theme.body(15, weight: .bold))
+                .fixedSize(horizontal: false, vertical: true)
+            if let puzzle = PackStore.shared.daily(day),
+               let order = RegularOrder.make(day: day, puzzle: puzzle, served: served) {
+                Divider()
+                HStack(spacing: 9) {
+                    RegularFace(regular: order.guest).frame(width: 38, height: 38)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(order.label).font(Theme.body(15, weight: .heavy))
+                        Text(stamps[day] == nil ? order.instruction : String(localized: "Order complete"))
+                            .font(Theme.body(14, weight: .medium))
+                            .foregroundStyle(Theme.soft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            if !awards.isEmpty {
+                Divider()
+                Text("Weekly badges").font(Theme.title(16))
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(awards.indices, id: \.self) { i in
+                            let winner = awards[i]
+                            RegularFace(regular: winner)
+                                .frame(width: 46, height: 46)
+                                .background(Theme.yellow, in: Circle())
+                                .overlay(alignment: .bottomTrailing) {
+                                    Image(systemName: "rosette").foregroundStyle(Theme.coralEdge)
+                                }
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(Text(verbatim: winner.name))
+                        }
+                    }
+                }
+            }
+        }
+        .foregroundStyle(Theme.dark)
+        .padding(16)
+        .background(Theme.cream, in: RoundedRectangle(cornerRadius: 20))
+    }
+
     private func seat(_ regular: Regular) -> some View {
         let joined = regular.joinsAt <= served
+        let keepsakes = progress.state.keepsakes.values.filter { $0 == regular.id }.count
         return VStack(spacing: 6) {
             RegularFace(regular: regular, joined: joined)
                 .frame(width: 76, height: 76)
@@ -56,6 +127,11 @@ struct RegularsView: View {
                 .foregroundStyle(Theme.soft)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            if keepsakes > 0 {
+                Label("\(keepsakes)", systemImage: "seal.fill")
+                    .font(Theme.body(14, weight: .heavy))
+                    .foregroundStyle(Theme.tealEdge)
+            }
             Spacer(minLength: 0)
         }
         .padding(12)
@@ -65,6 +141,7 @@ struct RegularsView: View {
         .accessibilityLabel(joined
             ? Text(verbatim: "\(regular.name). \(regular.line)")
             : Text("Joins at \(regular.joinsAt) lunches"))
+        .accessibilityValue(Text("Orders completed · \(keepsakes)"))
     }
 }
 

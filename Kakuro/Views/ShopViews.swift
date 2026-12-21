@@ -1,5 +1,23 @@
 import SwiftUI
 
+/// A partial catalog still lets players buy any product with a real price.
+private struct RetryPrices: View {
+    @EnvironmentObject private var store: Store
+
+    var body: some View {
+        if store.loadingProducts {
+            ProgressView()
+        } else {
+            Button("Retry loading prices") {
+                Task { await store.refresh() }
+            }
+            .font(Theme.body(15, weight: .bold))
+            .foregroundStyle(Theme.coralEdge)
+            .disabled(store.busy)
+        }
+    }
+}
+
 /// More hints: a rewarded ad, or a pack.
 struct HintShopView: View {
     @EnvironmentObject private var progress: ProgressStore
@@ -7,6 +25,7 @@ struct HintShopView: View {
     @ObservedObject private var ads = Ads.shared
     @Environment(\.dismiss) private var dismiss
     @State private var note: String?
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -20,29 +39,24 @@ struct HintShopView: View {
                         .foregroundStyle(Theme.inkSoft)
 
                     if ads.configured {
-                        Button {
-                            watch()
-                        } label: {
-                            row(icon: "play.rectangle.fill",
-                                title: String(localized: "Watch an ad"),
-                                detail: String(localized: "+\(ProgressStore.rewardedHints) hints"))
-                        }
-                        .buttonStyle(CardButtonStyle())
-                        .disabled(!ads.rewardedReady || !progress.canWatchForHints())
-                        .opacity(ads.rewardedReady && progress.canWatchForHints() ? 1 : 0.5)
+                        rewardButton
                     }
 
                     ForEach(HintPack.allCases) { pack in
+                        let price = store.price(of: pack)
                         Button {
+                            note = nil
                             Task { await store.buy(pack) }
                         } label: {
                             row(icon: "lightbulb.fill",
                                 title: String(localized: "\(pack.hints) hints"),
-                                detail: store.price(of: pack) ?? "…")
+                                detail: store.buyingPack == pack ? "…" : (price ?? "—"))
                         }
                         .buttonStyle(CardButtonStyle())
-                        .disabled(store.buyingPack != nil)
+                        .disabled(store.busy || price == nil)
+                        .opacity(price == nil ? 0.55 : 1)
                     }
+                    if store.missingHintPrices { RetryPrices() }
 
                     if let text = note ?? store.message {
                         Text(text)
@@ -61,9 +75,46 @@ struct HintShopView: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .task { await store.refresh() }
+            .task {
+                if !store.busy { store.message = nil }
+                if progress.canWatchForHints() { ads.prepareRewarded() }
+                await store.refresh()
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active, store.missingHintPrices {
+                    Task { await store.refresh() }
+                }
+            }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private var rewardButton: some View {
+        let allowed = progress.canWatchForHints()
+        let blocked = !allowed || store.busy || ads.rewardedBusy || Ads.screenshotMode
+        let retry = !ads.rewardedReady && !ads.rewardedBusy && !Ads.screenshotMode
+        return Button {
+            guard progress.canWatchForHints(), !store.busy, !ads.rewardedBusy else { return }
+            note = nil
+            store.message = nil
+            if ads.rewardedReady {
+                watch()
+            } else {
+                ads.prepareRewarded()
+            }
+        } label: {
+            if !allowed {
+                row(icon: "clock", title: String(localized: "Daily video limit reached. Try tomorrow."), detail: "")
+            } else if retry {
+                row(icon: "arrow.clockwise", title: String(localized: "No video available. Retry"), detail: "")
+            } else {
+                row(icon: "play.rectangle.fill", title: String(localized: "Watch an ad"),
+                    detail: ads.rewardedBusy ? "…" : String(localized: "+\(ProgressStore.rewardedHints) hints"))
+            }
+        }
+        .buttonStyle(CardButtonStyle())
+        .disabled(blocked)
+        .opacity(blocked ? 0.6 : 1)
     }
 
     private func row(icon: String, title: String, detail: String) -> some View {
@@ -105,39 +156,44 @@ struct NoAdsView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("No more ads between puzzles")
-                    .font(Theme.title(26))
-                    .foregroundStyle(Theme.ink)
-                Text("One purchase, yours for good on every device with this Apple ID. Ads you choose to watch for extra hints stay available.")
-                    .font(Theme.body(16))
-                    .foregroundStyle(Theme.inkSoft)
-                if store.noAds {
-                    Label("Ads are off.", systemImage: "checkmark.circle.fill")
-                        .font(Theme.body(17, weight: .semibold))
-                        .foregroundStyle(Theme.good)
-                } else {
-                    Button(store.removeAdsTitle) {
-                        Task { await store.buy() }
-                    }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .disabled(store.busy)
-                    Button(String(localized: "Restore purchase")) {
-                        Task { await store.restore() }
-                    }
-                    .font(Theme.body(16, weight: .medium))
-                    .foregroundStyle(Theme.accent)
-                    .disabled(store.busy)
-                }
-                if let message = store.message {
-                    Text(message)
-                        .font(Theme.body(14))
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("No more ads between puzzles")
+                        .font(Theme.title(26))
+                        .foregroundStyle(Theme.ink)
+                    Text("One purchase, yours for good on every device with this Apple ID. Ads you choose to watch for extra hints stay available.")
+                        .font(Theme.body(16))
                         .foregroundStyle(Theme.inkSoft)
+                    if store.noAds {
+                        Label("Ads between puzzles are off.", systemImage: "checkmark.circle.fill")
+                            .font(Theme.body(17, weight: .semibold))
+                            .foregroundStyle(Theme.good)
+                    } else {
+                        if store.priceText != nil {
+                            Button(store.removeAdsTitle) {
+                                Task { await store.buy() }
+                            }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .disabled(store.busy)
+                        } else {
+                            RetryPrices()
+                        }
+                        Button(String(localized: "Restore ad removal")) {
+                            Task { await store.restore() }
+                        }
+                        .font(Theme.body(16, weight: .medium))
+                        .foregroundStyle(Theme.accent)
+                        .disabled(store.busy)
+                    }
+                    if let message = store.message {
+                        Text(message)
+                            .font(Theme.body(14))
+                            .foregroundStyle(Theme.inkSoft)
+                    }
                 }
-                Spacer()
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.background.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -145,9 +201,12 @@ struct NoAdsView: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .task { await store.refresh() }
+            .task {
+                if !store.busy { store.message = nil }
+                await store.refresh()
+            }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
     }
 }
 
@@ -201,9 +260,10 @@ struct SettingsView: View {
                     Button("Leaderboards") { GameCenter.shared.showLeaderboards() }
                 }
                 Section {
-                    Button("Restore purchase") {
+                    Button("Restore ad removal") {
                         Task { await store.restore() }
                     }
+                    .disabled(store.busy)
                     Button("Ad privacy choices") {
                         Ads.shared.openPrivacyChoices { showTrackingHelp = true }
                     }

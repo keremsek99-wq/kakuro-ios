@@ -107,6 +107,7 @@ final class Store: ObservableObject {
     /// unfinished, so StoreKit hands them over again later.
     private weak var progress: ProgressStore? = nil
     @Published private(set) var busy = false
+    @Published private(set) var loadingProducts = false
     @Published var message: String? = nil
 
     private var updates: Task<Void, Never>? = nil
@@ -121,7 +122,6 @@ final class Store: ObservableObject {
         Task { await refresh() }
     }
 
-    /// Price as the App Store shows it; a fallback while the store is unreachable.
     /// Local storefront price; nil until the App Store answers (no guessed currency).
     var priceText: String? { product?.displayPrice }
 
@@ -146,87 +146,126 @@ final class Store: ObservableObject {
         hintProducts[pack.rawValue]?.displayPrice
     }
 
+    /// StoreKit may return a partial catalog. Retry just the IDs still missing.
+    nonisolated static func missingProducts(hasNoAdsPrice: Bool, packs: Set<String>) -> [String] {
+        let missing = HintPack.allCases.map(\.rawValue).filter { !packs.contains($0) }
+        return hasNoAdsPrice ? missing : [noAdsID] + missing
+    }
+
+    var missingHintPrices: Bool {
+        HintPack.allCases.contains { hintProducts[$0.rawValue] == nil }
+    }
+
     func refresh() async {
-        if product == nil || hintProducts.isEmpty {
-            let ids = [Store.noAdsID] + HintPack.allCases.map(\.rawValue)
+        guard !loadingProducts else { return }
+        let ids = Store.missingProducts(hasNoAdsPrice: product != nil, packs: Set(hintProducts.keys))
+        if !ids.isEmpty {
+            loadingProducts = true
+            defer { loadingProducts = false }
             if let products = try? await Product.products(for: ids) {
                 for item in products {
                     if item.id == Store.noAdsID {
                         product = item
-                    } else {
+                    } else if HintPack(rawValue: item.id) != nil {
                         hintProducts[item.id] = item
                     }
                 }
             }
         }
-        var owned = false
+        // A catalog response alone says nothing about whether a purchase was revoked.
+        _ = await refreshEntitlement(afterSync: false)
+    }
+
+    private func refreshEntitlement(afterSync: Bool) async -> Bool {
+        var unverified = false
         for await result in Transaction.currentEntitlements {
-            if case .verified(let transaction) = result, transaction.productID == Store.noAdsID,
-               transaction.revocationDate == nil {
-                owned = true
+            switch result {
+            case .verified(let item) where item.productID == Store.noAdsID:
+                setOwned(item.revocationDate == nil)
+                return true
+            case .unverified(let item, _) where item.productID == Store.noAdsID:
+                unverified = true
+            default:
+                break
             }
         }
-        // Only clear the saved flag when the store answered, so offline launches keep it.
-        if owned || product != nil { setOwned(owned) }
+        if afterSync && !unverified { setOwned(false) }
+        return !unverified
     }
 
     func buy() async {
-        message = nil
-        if product == nil { await refresh() }
-        guard let product else {
-            message = String(localized: "The App Store can't be reached right now. Try again in a moment.")
-            return
-        }
-        busy = true
-        defer { busy = false }
-        do {
-            switch try await product.purchase() {
-            case .success(let verification):
-                await handle(verification)
-            case .userCancelled, .pending:
-                break
-            @unknown default:
-                break
-            }
-        } catch {
-            Track.noAds("failed")
-            message = String(localized: "The purchase didn't go through. Nothing was charged.")
-        }
+        guard !noAds else { return }
+        await purchase(pack: nil)
     }
 
     func buy(_ pack: HintPack) async {
+        await purchase(pack: pack)
+    }
+
+    private func purchase(pack: HintPack?) async {
+        guard !busy else { return }
+        busy = true
+        buyingPack = pack
+        defer { busy = false; buyingPack = nil }
         message = nil
-        if hintProducts[pack.rawValue] == nil { await refresh() }
-        guard let item = hintProducts[pack.rawValue] else {
-            message = String(localized: "The App Store can't be reached right now. Try again in a moment.")
+        let item: Product?
+        if let pack {
+            item = hintProducts[pack.rawValue]
+        } else {
+            item = product
+        }
+        guard let item else {
+            // The user must be able to see the price before tapping Buy.
+            await refresh()
             return
         }
-        Track.hintPack("tapped", pack: pack.signal)
-        buyingPack = pack
-        defer { buyingPack = nil }
+        if let pack { Track.hintPack("tapped", pack: pack.signal) }
         do {
             switch try await item.purchase() {
             case .success(let verification):
+                if case .unverified = verification {
+                    message = String(localized: "Purchase could not be verified. Check your App Store history.")
+                    return
+                }
                 await handle(verification)
-            case .userCancelled, .pending:
+            case .userCancelled:
                 break
+            case .pending:
+                message = String(localized: "Waiting for purchase approval.")
             @unknown default:
-                break
+                message = String(localized: "Purchase could not be verified. Check your App Store history.")
             }
         } catch {
-            Track.hintPack("failed", pack: pack.signal)
-            message = String(localized: "The purchase didn't go through. Nothing was charged.")
+            if let pack {
+                Track.hintPack("failed", pack: pack.signal)
+            } else {
+                Track.noAds("failed")
+            }
+            message = String(localized: "Purchase failed. Check your connection and try again.")
         }
     }
 
     func restore() async {
+        guard !busy else { return }
         message = nil
         busy = true
         defer { busy = false }
-        try? await AppStore.sync()
-        await refresh()
+        do {
+            try await AppStore.sync()
+        } catch StoreKitError.userCancelled {
+            return
+        } catch {
+            Track.noAds("restoreFailed")
+            message = String(localized: "Could not restore purchases. Check your connection and try again.")
+            return
+        }
+        guard await refreshEntitlement(afterSync: true) else {
+            Track.noAds("restoreFailed")
+            message = String(localized: "Purchase could not be verified. Check your App Store history.")
+            return
+        }
         Track.noAds(noAds ? "restored" : "notFound")
-        message = noAds ? String(localized: "Ads are off on this device.") : String(localized: "No purchase to restore for this Apple ID.")
+        message = noAds ? String(localized: "Ads between puzzles are off.") : String(localized: "No ad removal purchase found for this Apple ID.")
     }
 
     private func handle(_ result: VerificationResult<Transaction>) async {
@@ -239,12 +278,14 @@ final class Store: ObservableObject {
             }
             guard let progress else { return }  // delivered after attach()
             if progress.addPurchasedHints(pack.hints, transaction: String(transaction.id)) {
+                message = nil
                 Track.hintPack("bought", pack: pack.signal)
             }
             await transaction.finish()
             return
         }
         if transaction.productID == Store.noAdsID {
+            message = nil
             setOwned(transaction.revocationDate == nil)
             if transaction.revocationDate == nil && transaction.purchaseDate.timeIntervalSinceNow > -60 {
                 Track.noAds("bought")

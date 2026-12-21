@@ -18,9 +18,12 @@ struct BoardView: View {
     /// Holding a plate notes every digit that fits.
     var onHold: (Int) -> Void = { _ in }
     var pulse: BoardPulse?
+    var orderCells: Set<Int> = []
 
     @State private var pressCell: Int?
     @State private var held = false
+    @State private var holdTask: Task<Void, Never>?
+    @GestureState private var touching = false
 
     /// Gaps and the tile's bottom edge, as fractions of a tile's side. Big grids get
     /// tighter gaps so the plates themselves stay as large as possible.
@@ -78,35 +81,57 @@ struct BoardView: View {
                             .accessibilityValue(Text(spokenValue(cell)))
                             .accessibilityAddTraits(cell == selected ? [.isButton, .isSelected] : .isButton)
                             .accessibilityAction { onTap(cell) }
-                            .accessibilityAction(named: Text("Note every digit that fits")) { onHold(cell) }
+                            .accessibilityActions {
+                                if board.isEditable(cell), board.values[cell] == 0 {
+                                    Button("Note every digit that fits") { onHold(cell) }
+                                }
+                            }
                     }
                 }
                 .frame(width: side * unitsWide, height: side * unitsTall, alignment: .topLeading)
             }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
+                .updating($touching) { _, active, _ in active = true }
                 .onChanged { value in
+                    if let start = pressCell, cell(at: value.location, stepX: stepX, stepY: stepY) != start {
+                        holdTask?.cancel()
+                        held = true
+                        return
+                    }
                     guard pressCell == nil, !held else { return }
                     guard let cell = cell(at: value.startLocation, stepX: stepX, stepY: stepY) else { return }
                     pressCell = cell
-                    Task { @MainActor in
+                    guard board.isEditable(cell), board.values[cell] == 0 else { return }
+                    holdTask = Task { @MainActor in
                         try? await Task.sleep(nanoseconds: 450_000_000)
-                        guard pressCell == cell, !held else { return }
+                        guard !Task.isCancelled, pressCell == cell, !held else { return }
                         held = true
                         onHold(cell)
                     }
                 }
                 .onEnded { value in
-                    defer { pressCell = nil; held = false }
+                    defer { resetPress() }
                     guard !held, let start = pressCell else { return }
                     // A drag that ends on another plate is not a tap.
                     if cell(at: value.location, stepX: stepX, stepY: stepY) == start { onTap(start) }
                 })
+            .onChange(of: touching) { _, active in
+                if !active { resetPress() }
+            }
+            .onDisappear { resetPress() }
             .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
         }
         .aspectRatio(unitsWide / unitsTall, contentMode: .fit)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Kakuro grid, \(puzzle.rows - 1) by \(puzzle.cols - 1)"))
+    }
+
+    private func resetPress() {
+        holdTask?.cancel()
+        holdTask = nil
+        pressCell = nil
+        held = false
     }
 
     /// What VoiceOver reads after the plate's place: its digit or notes, then each guest.
@@ -115,7 +140,9 @@ struct BoardView: View {
         let value = board.values[cell]
         if value != 0 {
             parts.append("\(value)")
-            if board.conflicts().contains(cell) || (showMistakes && board.isWrong(cell)) {
+            if board.hinted.contains(cell) {
+                parts.append(String(localized: "Hint, locked"))
+            } else if board.conflicts().contains(cell) || (showMistakes && board.isWrong(cell)) {
                 parts.append(String(localized: "wrong"))
             }
         } else if board.notes[cell] != 0 {
@@ -123,6 +150,9 @@ struct BoardView: View {
             parts.append(String(localized: "Notes \(digits)"))
         } else {
             parts.append(String(localized: "Empty"))
+        }
+        if orderCells.contains(cell) {
+            parts.append(String(localized: "Regular’s order"))
         }
         for run in board.puzzle.runs(through: cell) {
             let guest = run.across
@@ -166,11 +196,23 @@ struct BoardView: View {
         }
 
         let value = board.values[cell]
+        if orderCells.contains(cell) {
+            // Keep the order badge clear of candidate notes and of the right-hand lock.
+            let badge = CGPoint(x: rect.minX + side * 0.12, y: rect.minY + side * 0.12)
+            let width = max(9, side * 0.24)
+            let roundel = CGRect(x: badge.x - width / 2, y: badge.y - width / 2, width: width, height: width)
+            context.fill(Path(ellipseIn: roundel), with: .color(Theme.brownEdge))
+            let star = Text(Image(systemName: "star.fill"))
+                .font(.system(size: width * 0.68, weight: .bold)).foregroundColor(Theme.yellow)
+            context.draw(star, at: badge)
+        }
         if value != 0 {
+            let locked = board.hinted.contains(cell)
+            let wrong = conflicts.contains(cell) || (showMistakes && board.isWrong(cell))
             let color: Color
-            if board.hinted.contains(cell) {
+            if locked {
                 color = Theme.hinted
-            } else if conflicts.contains(cell) || (showMistakes && board.isWrong(cell)) {
+            } else if wrong {
                 color = Theme.wrong
             } else {
                 color = Theme.dark
@@ -179,6 +221,13 @@ struct BoardView: View {
                 .font(.system(size: side * 0.6, weight: .heavy, design: .rounded))
                 .foregroundColor(color)
             context.draw(text, at: CGPoint(x: rect.midX, y: rect.midY))
+            // Shape as well as colour distinguishes a locked plate from a clash.
+            if locked || wrong {
+                let marker = Text(Image(systemName: locked ? "lock.fill" : "xmark"))
+                    .font(.system(size: max(7, side * 0.19), weight: .black))
+                    .foregroundColor(color)
+                context.draw(marker, at: CGPoint(x: rect.minX + side * 0.8, y: rect.minY + side * 0.22))
+            }
             return
         }
         let notes = board.notes[cell]
@@ -186,8 +235,9 @@ struct BoardView: View {
         for digit in Digits.list(notes) {
             let col = CGFloat((digit - 1) % 3)
             let row = CGFloat((digit - 1) / 3)
-            let point = CGPoint(x: rect.minX + side * (0.22 + 0.28 * col),
-                                y: rect.minY + side * (0.22 + 0.28 * row))
+            let offset: CGFloat = orderCells.contains(cell) && digit == 1 ? 0.29 : 0.22
+            let point = CGPoint(x: rect.minX + side * (offset + 0.28 * col),
+                                y: rect.minY + side * (offset + 0.28 * row))
             let text = Text("\(digit)")
                 .font(.system(size: side * 0.22, weight: .bold, design: .rounded))
                 .foregroundColor(Theme.soft)

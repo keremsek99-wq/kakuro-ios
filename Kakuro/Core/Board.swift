@@ -24,6 +24,8 @@ struct Board {
         var notes: [UInt16]
         var hinted: [Int]
         var seconds: Int
+        // Optional because v1 stored only the locked cells, with no mistake history.
+        var slips: Int? = nil
     }
 
     private struct Step {
@@ -39,6 +41,9 @@ struct Board {
     private(set) var values: [Int]
     private(set) var notes: [UInt16]
     private(set) var hinted: Set<Int>
+    private(set) var slips = 0
+    /// Hints fill a distinct locked plate. This also recovers the v1 count.
+    var hintsUsed: Int { hinted.count }
     private var steps: [Step] = []
 
     init(puzzle: Puzzle, saved: Saved? = nil) {
@@ -47,7 +52,11 @@ struct Board {
         if let saved, saved.values.count == count, saved.notes.count == count {
             values = saved.values
             notes = saved.notes
-            hinted = Set(saved.hinted)
+            hinted = Set(saved.hinted.filter { puzzle.white.indices.contains($0) && puzzle.white[$0] })
+            let visibleErrors = puzzle.whiteCells.filter {
+                saved.values[$0] != 0 && saved.values[$0] != puzzle.solution[$0]
+            }.count
+            slips = max(visibleErrors, saved.slips ?? 0)
         } else {
             values = [Int](repeating: 0, count: count)
             notes = [UInt16](repeating: 0, count: count)
@@ -56,11 +65,11 @@ struct Board {
     }
 
     func saved(seconds: Int) -> Saved {
-        Saved(values: values, notes: notes, hinted: hinted.sorted(), seconds: seconds)
+        Saved(values: values, notes: notes, hinted: hinted.sorted(), seconds: seconds, slips: slips)
     }
 
     var isSolved: Bool { values == puzzle.solution }
-    var canUndo: Bool { !steps.isEmpty }
+    var canUndo: Bool { steps.contains { !hinted.contains($0.cell) } }
     var filledCount: Int { values.filter { $0 != 0 }.count }
     var isEmpty: Bool { filledCount == 0 && notes.allSatisfy { $0 == 0 } }
 
@@ -90,6 +99,7 @@ struct Board {
         }
         steps.append(Step(cell: cell, value: values[cell], note: notes[cell], cleared: cleared))
         values[cell] = new
+        if isWrong(cell) { slips += 1 }
         notes[cell] = 0
     }
 
@@ -124,6 +134,13 @@ struct Board {
         return nil
     }
 
+    /// A visible error keeps focus. In paper mode do not leak the solution by stopping.
+    func nextAfterEntry(at cell: Int, showMistakes: Bool) -> Int? {
+        guard values[cell] != 0, !(showMistakes && isWrong(cell)), !conflicts().contains(cell)
+        else { return nil }
+        return nextEmpty(after: cell)
+    }
+
     /// True when a digit just written at `cell` completed one of its runs correctly.
     func completedRun(at cell: Int) -> Run? {
         puzzle.runs(through: cell).first { isSatisfied($0) }
@@ -144,7 +161,15 @@ struct Board {
             guard !hinted.contains(step.cell) else { continue }
             values[step.cell] = step.value
             notes[step.cell] = step.note
-            for (cell, note) in step.cleared { notes[cell] = note }
+            // A subsequent hint survives undo. Do not restore its superseded notes.
+            for (cell, note) in step.cleared where isEditable(cell) {
+                notes[cell] = note
+                for run in puzzle.runs(through: cell) {
+                    for fixed in run.cells where hinted.contains(fixed) {
+                        notes[cell] &= ~Digits.bit(values[fixed])
+                    }
+                }
+            }
             return step.cell
         }
         return nil
@@ -216,7 +241,9 @@ struct Board {
     func combos(for run: Run) -> [[Int]] {
         var placed: UInt16 = 0
         for cell in run.cells where values[cell] != 0 {
-            placed |= Digits.bit(values[cell])
+            let bit = Digits.bit(values[cell])
+            guard placed & bit == 0 else { return [] }
+            placed |= bit
         }
         return Digits.combos(length: run.cells.count, sum: run.sum)
             .filter { $0 & placed == placed }
@@ -272,7 +299,9 @@ struct Board {
         for run in puzzle.runs(through: cell) {
             var placed: UInt16 = 0
             for other in run.cells where other != cell && values[other] != 0 {
-                placed |= Digits.bit(values[other])
+                let bit = Digits.bit(values[other])
+                guard placed & bit == 0 else { return 0 }
+                placed |= bit
             }
             var allowed: UInt16 = 0
             for combo in Digits.combos(length: run.cells.count, sum: run.sum) where combo & placed == placed {

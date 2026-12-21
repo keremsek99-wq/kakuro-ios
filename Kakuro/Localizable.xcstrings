@@ -1,6 +1,46 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ · Keepsake earned": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Hatıra kazandın"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Andenken erhalten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Souvenir obtenu"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Recuerdo conseguido"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 記念品を獲得"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 기념품 획득"
+          }
+        }
+      }
+    },
     "%lld day streak": {
       "localizations": {
         "tr": {
@@ -288,7 +328,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sıradaki müdavime %lld öğle yemeği kaldı."
+            "value": "Sıradaki müdavime %lld servis kaldı."
           }
         },
         "de": {
@@ -507,6 +547,46 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld stars": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld yıldız"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Sterne"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld étoiles"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld estrellas"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星 %lld 個"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "별 %lld개"
           }
         }
       }
@@ -833,6 +913,126 @@
         }
       }
     },
+    "17 takes 8+9. Down, 9+1+2+3 already exceeds 14. Which fits?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "17 için 8+9 gerekir. Sütunda 9+1+2+3 bile 14’ü geçiyor. Hangisi uyar?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "17 braucht 8+9. Senkrecht übersteigt schon 9+1+2+3 die 14. Was passt?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "17 exige 8+9. En colonne, 9+1+2+3 dépasse déjà 14. Quel chiffre convient ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "17 requiere 8+9. En la columna, 9+1+2+3 ya supera 14. ¿Cuál encaja?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "17は8+9。縦は9+1+2+3でも14を超えるよ。どっちが入るかな？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "17은 8+9예요. 세로는 9+1+2+3만 해도 14를 넘어요. 어느 쪽이 맞을까요?"
+          }
+        }
+      }
+    },
+    "3 would need 7+8+9 above it to make 27. None can take 7. What remains?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buraya 3 koyarsan 27 için üstte 7+8+9 gerekir. Hiçbirine 7 uymuyor. Ne kaldı?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit 3 bräuchtest du oben 7+8+9 für 27. Die 7 passt nirgends. Was bleibt?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec 3, il faudrait 7+8+9 au-dessus pour faire 27. Pas de place pour 7. Que reste-t-il ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con 3 necesitarías 7+8+9 arriba para sumar 27. El 7 no cabe. ¿Qué queda?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3を置くと27にするには上に7+8+9が必要。でも7は入らない。何が残る？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3을 넣으면 27을 만들려면 위에 7+8+9가 필요해요. 7은 둘 곳이 없어요. 무엇이 남나요?"
+          }
+        }
+      }
+    },
+    "4 takes 1+3. No 2+2 allowed. Which digit fits the column too?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 için 1+3 gerekir. 2+2 olmaz. Hangisi sütuna da uyuyor?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 geht mit 1+3. 2+2 ist verboten. Was passt auch in die Spalte?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour 4, il faut 1+3. Pas de 2+2. Quel chiffre convient aussi à la colonne ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para 4 usa 1+3. No vale 2+2. ¿Qué cifra encaja también en la columna?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4は1+3。2+2は使えないよ。縦にも合うのはどっち？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4는 1+3이에요. 2+2는 안 돼요. 세로에도 맞는 숫자는 뭘까요?"
+          }
+        }
+      }
+    },
     "A hint fills one plate and explains why it has to be that digit.": {
       "localizations": {
         "tr": {
@@ -869,6 +1069,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "힌트는 접시 하나를 채우고 왜 그 숫자인지 알려줘요."
+          }
+        }
+      }
+    },
+    "A new daily has started. This time won’t be ranked.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni günlük bulmaca başladı. Bu süre sıralamaya girmeyecek."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein neues Tagesrätsel hat begonnen. Diese Zeit wird nicht gewertet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nouveau défi a commencé. Ce temps ne sera pas classé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya empezó el reto del día. Este tiempo no entrará en la clasificación."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい日替わりパズルが始まったため、このタイムはランキング対象外です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 일일 퍼즐이 시작되어 이 기록은 순위에 반영되지 않아요."
+          }
+        }
+      }
+    },
+    "Across (%@), down (%@). Only %lld fits both.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yatay (%1$@), dikey (%2$@). Ortak tek rakam %3$lld."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waagerecht (%1$@), senkrecht (%2$@). Nur %3$lld passt in beide."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligne (%1$@), colonne (%2$@). Seul %3$lld convient aux deux."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fila (%1$@), columna (%2$@). Solo el %3$lld encaja en ambas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "横（%1$@）と縦（%2$@）の両方に合うのは%3$lldだけ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가로 (%1$@), 세로 (%2$@). 둘 다 맞는 숫자는 %3$lld뿐이에요."
           }
         }
       }
@@ -1113,6 +1393,166 @@
         }
       }
     },
+    "Ads between puzzles are off.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bölüm arası reklamlar kapalı."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Werbung zwischen Rätseln ist deaktiviert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les pubs entre les grilles sont désactivées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se han desactivado los anuncios entre puzles."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パズル間の広告はオフです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "퍼즐 사이의 광고가 꺼졌어요."
+          }
+        }
+      }
+    },
+    "All": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tümü"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전체"
+          }
+        }
+      }
+    },
+    "Another plate in %lld needs %lld. That leaves %lld here.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld için başka bir tabağa %2$lld gerekiyor. Buraya %3$lld kalıyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei %1$lld braucht ein anderer Teller die %2$lld. Hier bleibt %3$lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour %1$lld, une autre assiette exige %2$lld. Il reste %3$lld ici."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para %1$lld, otro plato requiere %2$lld. Aquí queda %3$lld."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合計%1$lldにするには別のお皿に%2$lldが必要。ここは%3$lldだよ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "합계 %1$lld에서 다른 접시에 %2$lld가 필요해요. 여기엔 %3$lld가 남아요."
+          }
+        }
+      }
+    },
+    "Archive": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arşiv"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiv"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archives"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アーカイブ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관함"
+          }
+        }
+      }
+    },
     "Back": {
       "localizations": {
         "tr": {
@@ -1233,6 +1673,86 @@
         }
       }
     },
+    "Back up one plate. What completes 2 + ? + 3 = 6?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir tabak yukarı dön. 2 + ? + 3 = 6. Eksik rakam hangisi?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen Teller nach oben. Was fehlt bei 2 + ? + 3 = 6?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remonte d’une assiette. Que manque-t-il dans 2 + ? + 3 = 6 ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sube un plato. ¿Qué cifra falta en 2 + ? + 3 = 6?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ひとつ上のお皿だよ。2 + ? + 3 = 6。何が入るかな？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 칸 위로 가요. 2 + ? + 3 = 6에서 빠진 숫자는 뭘까요?"
+          }
+        }
+      }
+    },
+    "Badge earned!": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozeti kazandın!"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abzeichen verdient!"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Badge obtenu !"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Insignia conseguida!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バッジ獲得！"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "배지 획득!"
+          }
+        }
+      }
+    },
     "Big appetite, small plates. Don't ask.": {
       "localizations": {
         "tr": {
@@ -1269,6 +1789,206 @@
           "stringUnit": {
             "state": "translated",
             "value": "식욕은 크게, 접시는 작게. 묻지 마요."
+          }
+        }
+      }
+    },
+    "Check the edges for a single yellow digit.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kenarlarda tek sarı tuşu kalan tabakları bul."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suche am Rand nach Tellern mit nur einer gelben Ziffer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cherche sur les bords une assiette avec un seul chiffre jaune."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca en los bordes un plato con una sola cifra amarilla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "端で黄色い数字がひとつしかないお皿を探そう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가장자리에서 노란 숫자가 하나만 남은 접시를 찾아요."
+          }
+        }
+      }
+    },
+    "Complete 3 orders by Sunday to earn a badge.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pazar günü bitmeden 3 sipariş tamamla, rozet kazan."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfülle bis Sonntag 3 Bestellungen für ein Abzeichen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termine 3 commandes avant la fin de dimanche pour gagner un badge."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completa 3 pedidos antes de que termine el domingo para ganar una insignia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日曜までに注文を3件こなしてバッジを獲得しよう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일요일까지 주문 3개를 완료하고 배지를 받으세요."
+          }
+        }
+      }
+    },
+    "Could not restore purchases. Check your connection and try again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satın alımlar geri yüklenemedi. Bağlantını kontrol edip tekrar dene."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käufe konnten nicht wiederhergestellt werden. Prüfe deine Verbindung und versuche es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restauration impossible. Vérifie ta connexion et réessaie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se han podido restaurar las compras. Comprueba tu conexión y vuelve a intentarlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入を復元できませんでした。接続を確認してもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구매를 복원할 수 없어요. 연결을 확인하고 다시 시도하세요."
+          }
+        }
+      }
+    },
+    "Counter upgrade at %lld stars": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tezgâh %lld yıldızda gelişir"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausbau bei %lld Sternen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amélioration à %lld étoiles"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejora a las %lld estrellas"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星%lld個でお店を改装"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "별 %lld개로 가게 업그레이드"
+          }
+        }
+      }
+    },
+    "Counter upgraded!": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tezgâhın gelişti!"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theke verbessert!"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comptoir amélioré !"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Mostrador mejorado!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カウンターが進化！"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카운터 업그레이드!"
           }
         }
       }
@@ -1389,6 +2109,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "오늘의 메뉴 알림"
+          }
+        }
+      }
+    },
+    "Daily video limit reached. Try tomorrow.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlük video hakkın bitti. Yarın tekrar dene."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tageslimit für Videos erreicht. Versuch es morgen erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite de vidéos atteinte. Réessaie demain."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has alcanzado el límite de vídeos. Vuelve mañana."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本日の動画視聴上限に達しました。また明日どうぞ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘의 동영상 시청 한도에 도달했어요. 내일 다시 시도하세요."
           }
         }
       }
@@ -1793,6 +2553,86 @@
         }
       }
     },
+    "Finish without hints on these plates.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu tabaklarda ipucu kullanmadan bitir."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löse diese Teller ohne Tipps."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termine sans utiliser d’indice sur ces assiettes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termina sin pistas en estos platos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この皿はヒントなしで解こう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 접시들은 힌트 없이 완성하세요."
+          }
+        }
+      }
+    },
+    "For %lld, %lld needs %lld. No other plate can take it. That leaves %lld.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld için %2$lld koyarsan %3$lld de gerekir. Diğer tabaklara uymuyor. Geriye %4$lld kalıyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für %1$lld braucht %2$lld auch %3$lld. Kein anderer Teller passt. Es bleibt %4$lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour %1$lld, avec %2$lld il faudrait %3$lld. Aucune autre assiette ne convient. Reste %4$lld."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para %1$lld, con %2$lld haría falta %3$lld. No cabe en otro plato. Queda %4$lld."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合計%1$lldで%2$lldを使うと%3$lldも必要。他の皿には置けないから%4$lldだよ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "합계 %1$lld에 %2$lld를 쓰면 %3$lld도 필요해요. 다른 접시에 안 맞으니 %4$lld만 남아요."
+          }
+        }
+      }
+    },
     "Guest %lld is full": {
       "localizations": {
         "tr": {
@@ -1878,7 +2718,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Liman Sokağı · %lld öğle yemeği"
+            "value": "Liman Sokağı · %lld servis"
           }
         },
         "de": {
@@ -2012,7 +2852,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En iyi öğle yemeği zor olanıdır."
+            "value": "En güzel servis zor olanıdır."
           }
         },
         "de": {
@@ -2083,6 +2923,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "힌트"
+          }
+        }
+      }
+    },
+    "Hint, locked": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İpucuyla dolduruldu, kilitli"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinweis, gesperrt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indice, verrouillé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pista, bloqueado"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヒントで確定、変更不可"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "힌트로 채운 칸, 잠김"
           }
         }
       }
@@ -2372,7 +3252,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld öğle yemeğinde gelir"
+            "value": "%lld servis sonra gelir"
           }
         },
         "de": {
@@ -2581,12 +3461,92 @@
         }
       }
     },
+    "Lemon Grove": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limon Bahçesi"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zitronenhain"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Citronneraie"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limonar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レモンの森"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "레몬 과수원"
+          }
+        }
+      }
+    },
+    "Look below. Even 1+7+8+9 only makes 25. Which digit can reach 26?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir alta bak. 1+7+8+9 bile 25 ediyor. Hangi rakamla 26’ya ulaşırız?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schau nach unten. Selbst 1+7+8+9 ergibt nur 25. Wie erreichst du 26?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regarde en bas. Même 1+7+8+9 ne fait que 25. Comment atteindre 26 ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira abajo. Incluso 1+7+8+9 solo da 25. ¿Con qué cifra llegas a 26?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下を見て。1+7+8+9でも25だね。どの数字なら26に届くかな？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아래를 보세요. 1+7+8+9도 25예요. 어떤 숫자를 써야 26이 될까요?"
+          }
+        }
+      }
+    },
     "Lunch %lld": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öğle %lld"
+            "value": "Servis %lld"
           }
         },
         "de": {
@@ -2626,7 +3586,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öğle %lld, henüz açılmadı"
+            "value": "Servis %lld, henüz açılmadı"
           }
         },
         "de": {
@@ -2666,7 +3626,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öğle %lld, oyna"
+            "value": "Servis %lld, oyna"
           }
         },
         "de": {
@@ -2706,7 +3666,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öğle %1$lld, servis edildi, %2$lld yıldız"
+            "value": "Servis %1$lld, servis edildi, %2$lld yıldız"
           }
         },
         "de": {
@@ -2737,6 +3697,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "점심 %1$lld, 완료, 별 %2$lld개"
+          }
+        }
+      }
+    },
+    "Make 8 across and 23 down. No repeats. Tap the only yellow digit.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yatayda 8, dikeyde 23. Rakamları tekrarlama. Tek sarı tuşa dokun."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waagerecht 8, senkrecht 23. Keine Wiederholungen. Tippe die gelbe Ziffer an."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8 en ligne, 23 en colonne. Pas de doublon. Touche le chiffre jaune."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8 en horizontal y 23 en vertical. Sin repetir. Toca la cifra amarilla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "横に8、縦に23。同じ数字は使えないよ。黄色い数字をタップしよう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가로 8, 세로 23. 같은 숫자는 한 번만 써요. 노란 숫자를 누르세요."
           }
         }
       }
@@ -2777,6 +3777,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "보통"
+          }
+        }
+      }
+    },
+    "Missing stars": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksik yıldızlar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehlende Sterne"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étoiles manquantes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estrellas pendientes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未獲得の星"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "남은 별"
+          }
+        }
+      }
+    },
+    "Moon Market": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ay Pazarı"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mondmarkt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marché de la lune"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mercado Lunar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月夜の市場"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "달빛 시장"
           }
         }
       }
@@ -2826,7 +3906,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menüde yeni: %1$lld × %2$lld öğle yemekleri. Kurallar aynı, misafir daha çok."
+            "value": "Yeni boyut %1$lld × %2$lld. Kurallar aynı, misafir daha çok."
           }
         },
         "de": {
@@ -2906,7 +3986,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sıradaki öğle · %lld"
+            "value": "Sonraki servis · %lld"
           }
         },
         "de": {
@@ -2977,6 +4057,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "지금은 준비된 광고가 없어요. 잠시 후 다시 해 보세요."
+          }
+        }
+      }
+    },
+    "No ad removal purchase found for this Apple ID.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Apple kimliğinde reklam kaldırma satın alımı bulunamadı."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für diese Apple-ID wurde kein Kauf zum Entfernen der Werbung gefunden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun achat de suppression des pubs trouvé pour cet identifiant Apple."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha encontrado una compra para quitar anuncios con este ID de Apple."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このApple IDでは広告非表示の購入が見つかりませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Apple ID로 구매한 광고 제거 내역이 없어요."
           }
         }
       }
@@ -3061,6 +4181,46 @@
         }
       }
     },
+    "No missing stars": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm yıldızları topladın"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Sterne gesammelt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les étoiles sont là"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tienes todas las estrellas"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星を全部集めたよ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "별을 모두 모았어요"
+          }
+        }
+      }
+    },
     "No more ads between puzzles": {
       "localizations": {
         "tr": {
@@ -3137,6 +4297,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 Apple 계정으로 복원할 구매가 없어요."
+          }
+        }
+      }
+    },
+    "No video available. Retry": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video hazır değil. Tekrar dene"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Video verfügbar. Erneut versuchen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidéo indisponible. Réessayer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay vídeo disponible. Reintentar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動画がありません。再試行"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "동영상이 없어요. 다시 시도"
           }
         }
       }
@@ -3741,6 +4941,86 @@
         }
       }
     },
+    "Order complete": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sipariş tamam"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestellung fertig"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commande terminée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedido listo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "注文完了"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주문 완료"
+          }
+        }
+      }
+    },
+    "Orders completed · %lld": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamamlanan sipariş · %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestellungen erledigt · %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commandes terminées · %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedidos completados · %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "注文完了 · %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주문 완료 · %lld"
+          }
+        }
+      }
+    },
     "Otto saved you a seat at the counter.": {
       "localizations": {
         "tr": {
@@ -3995,6 +5275,126 @@
         }
       }
     },
+    "Pine Hill": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çam Tepesi"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiefernhügel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colline des pins"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colina de los Pinos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松の丘"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "솔 언덕"
+          }
+        }
+      }
+    },
+    "Purchase could not be verified. Check your App Store history.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satın alma doğrulanamadı. App Store satın alma geçmişini kontrol et."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Kauf konnte nicht bestätigt werden. Prüfe deine Käufe im App Store."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achat non vérifié. Consulte ton historique d’achats dans l’App Store."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo verificar la compra. Revisa tu historial de compras en el App Store."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入を確認できませんでした。App Storeの購入履歴を確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구매를 확인할 수 없어요. App Store 구입 내역을 확인하세요."
+          }
+        }
+      }
+    },
+    "Purchase failed. Check your connection and try again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satın alma başarısız oldu. Bağlantını kontrol edip tekrar dene."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kauf fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec de l’achat. Vérifie ta connexion et réessaie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error en la compra. Comprueba tu conexión y vuelve a intentarlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入できませんでした。接続を確認してもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구매에 실패했어요. 연결을 확인하고 다시 시도하세요."
+          }
+        }
+      }
+    },
     "Put a digit from 1 to 9 on every plate.": {
       "localizations": {
         "tr": {
@@ -4031,6 +5431,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "모든 접시에 1부터 9까지 숫자를 하나씩 놓아요."
+          }
+        }
+      }
+    },
+    "Ranked time %@ · +%llds": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıralama süresi %1$@ · +%2$lld sn"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranglistenzeit %1$@ · +%2$lld s"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temps classé %1$@ · +%2$lld s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo en la clasificación %1$@ · +%2$lld s"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ランキングタイム %1$@ · +%2$lld秒"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "순위 기록 %1$@ · +%2$lld초"
           }
         }
       }
@@ -4111,6 +5551,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "단골손님 %2$lld명 중 %1$lld명"
+          }
+        }
+      }
+    },
+    "Regular’s order": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Müdavim siparişi"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stammgastbestellung"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commande d’un habitué"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedido de un cliente habitual"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常連さんの注文"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단골 주문"
           }
         }
       }
@@ -4235,6 +5715,46 @@
         }
       }
     },
+    "Restore ad removal": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reklam kaldırma hakkını geri yükle"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Werbefreiheit wiederherstellen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir la suppression des pubs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar la eliminación de anuncios"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告非表示の購入を復元"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "광고 제거 구매 복원"
+          }
+        }
+      }
+    },
     "Restore purchase": {
       "localizations": {
         "tr": {
@@ -4271,6 +5791,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "구매 복원"
+          }
+        }
+      }
+    },
+    "Retry loading prices": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiyatları yeniden yükle"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preise neu laden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recharger les prix"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a cargar precios"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "価格を再読み込み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가격 다시 불러오기"
+          }
+        }
+      }
+    },
+    "Retry order": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekrar dene"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Versuch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再挑戦"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 도전"
           }
         }
       }
@@ -4511,6 +6111,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "소리"
+          }
+        }
+      }
+    },
+    "Start at the edges. Which of 1 and 3 fits the row of 26?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kenardan başla. Toplamı 26 olan satıra 1 mi uyar, 3 mü?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beginne am Rand. Passt 1 oder 3 in die Reihe mit Summe 26?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commence au bord. Pour la ligne de 26, tu choisis 1 ou 3 ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza por el borde. ¿Encaja el 1 o el 3 en la fila de 26?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "端から始めよう。横の合計が26なら、1と3のどっちが入る？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가장자리부터 시작해요. 가로 합이 26이면 1과 3 중 무엇이 맞을까요?"
           }
         }
       }
@@ -4875,6 +6515,46 @@
         }
       }
     },
+    "The row needs 8. You served 6. How much is left?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satırın toplamı 8 olmalı. 6’yı koydun. Kaç kaldı?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Reihe braucht 8. Du hast 6 serviert. Wie viel fehlt?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il faut 8 sur la ligne. Tu as servi 6. Combien manque-t-il ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fila suma 8. Ya serviste 6. ¿Cuánto falta?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "横の合計は8。6を出したね。あといくつ？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가로 합은 8이에요. 6을 냈으니 얼마가 더 필요할까요?"
+          }
+        }
+      }
+    },
     "Time %@": {
       "localizations": {
         "tr": {
@@ -4995,6 +6675,46 @@
         }
       }
     },
+    "Try again without hints on the starred plates.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yıldızlı tabaklarda ipucu kullanmadan tekrar dene."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versuch es auf den Sterntellern noch einmal ohne Hinweise."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessaie sans indice sur les assiettes étoilées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a intentarlo sin pistas en los platos con estrella."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星印のお皿でヒントを使わずにもう一度挑戦しよう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "별이 있는 접시에서 힌트 없이 다시 도전하세요."
+          }
+        }
+      }
+    },
     "Turn on notifications for Otto's Counter in iOS Settings to get the reminder.": {
       "localizations": {
         "tr": {
@@ -5040,7 +6760,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İki yüz elli öğle yemeği. Kim sayıyor? Ben."
+            "value": "İki yüz elli servis. Kim sayıyor? Ben."
           }
         },
         "de": {
@@ -5155,6 +6875,46 @@
         }
       }
     },
+    "Waiting for purchase approval.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satın alma onayı bekleniyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kauf wartet auf Genehmigung."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achat en attente d’approbation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compra pendiente de aprobación."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入の承認待ちです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구매 승인을 기다리고 있어요."
+          }
+        }
+      }
+    },
     "Warm-up": {
       "localizations": {
         "tr": {
@@ -5231,6 +6991,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "광고 보기"
+          }
+        }
+      }
+    },
+    "Weekly badge · %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftanın rozeti · %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wochenabzeichen · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Badge de la semaine · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insignia semanal · %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週間バッジ · %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주간 배지 · %@"
+          }
+        }
+      }
+    },
+    "Weekly badges": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftalık rozetler"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wochenabzeichen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Badges hebdomadaires"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insignias semanales"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週間バッジ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주간 배지"
+          }
+        }
+      }
+    },
+    "Weekly guest": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftanın konuğu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wochengast"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invité de la semaine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitado semanal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今週のお客さん"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이번 주 손님"
           }
         }
       }
@@ -5565,6 +7445,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "신기록"
+          }
+        }
+      }
+    },
+    "no match": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uygun rakam yok"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "passt nicht"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aucune possibilité"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sin opciones"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "候補なし"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "후보 없음"
           }
         }
       }

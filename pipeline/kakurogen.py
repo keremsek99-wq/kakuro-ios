@@ -307,15 +307,19 @@ def _unresolved(model: Model, sums: list[int]) -> list[int]:
 
 
 def generate(seed: int, rows: int, cols: int, density: float = 0.22, max_tries: int = 40,
-             max_open: int = 0, steps: int = 400):
+             max_open: int = 0, steps: int = 400, *, pattern: list[list[bool]] | None = None):
     """A uniquely solvable puzzle as a dict, or None if this seed fails.
 
     Hill-climbs on the number of cells that logic alone leaves open. `max_open` is how
     many of those the finished puzzle may keep (they need a what-if step, so harder).
     """
+    if pattern is not None:
+        if (len(pattern) != rows or any(len(row) != cols for row in pattern)
+                or any(pattern[0]) or any(row[0] for row in pattern) or not _valid_pattern(pattern)):
+            raise ValueError("invalid fixed layout")
     rng = random.Random(seed)
     for _ in range(max_tries):
-        white = make_pattern(rng, rows, cols, density)
+        white = pattern if pattern is not None else make_pattern(rng, rows, cols, density)
         if white is None:
             continue
         model = Model(white)
