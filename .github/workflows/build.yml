@@ -134,6 +134,7 @@ jobs:
             xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Kakuro.app
             shot 17-small-home 8 -seedState sample -screen home
             shot 18-small-level 12 -seedState sample -screen level -level 125 -demoSelect YES
+            shot 25-small-daily-tr 8 -seedState sample -screen daily-solved -AppleLanguages "(tr)" -AppleLocale tr_TR
             UDID=$UDID_MAIN
           fi
 

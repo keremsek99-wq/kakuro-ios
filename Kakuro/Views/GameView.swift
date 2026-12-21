@@ -505,6 +505,8 @@ struct GameView: View {
         .font(Theme.body(14, weight: .bold))
         .foregroundStyle(Theme.tealEdge)
         .multilineTextAlignment(.center)
+        .lineLimit(nil)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func stat(_ value: String, _ label: LocalizedStringKey) -> some View {
