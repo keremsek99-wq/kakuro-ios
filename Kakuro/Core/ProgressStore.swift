@@ -1,5 +1,19 @@
 import Foundation
 
+/// A separate standard group keeps existing installs out of the 13–120 comparison.
+enum LadderCohort: String {
+    case standard, control, rotation
+
+    @MainActor static func assign() -> Self {
+        #if LADDER_EXPERIMENT
+        if !Ads.runningTests && !Ads.screenshotMode {
+            return Bool.random() ? .control : .rotation
+        }
+        #endif
+        return .standard
+    }
+}
+
 /// Everything the player has earned or left half done, kept in UserDefaults.
 @MainActor
 final class ProgressStore: ObservableObject {
@@ -76,14 +90,24 @@ final class ProgressStore: ObservableObject {
     /// Rewarded ads for hints per day.
     nonisolated static let rewardedPerDay = 5
     private static let key = "progress.v1"
+    private static let cohortKey = "ladder.cohort.v1"
+    let cohort: LadderCohort
 
     @Published private(set) var state: State
     private let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, cohortForNewInstall: LadderCohort? = nil) {
         self.defaults = defaults
-        if let data = defaults.data(forKey: ProgressStore.key),
-           let decoded = try? JSONDecoder().decode(State.self, from: data) {
+        let data = defaults.data(forKey: ProgressStore.key)
+        if let raw = defaults.string(forKey: ProgressStore.cohortKey) {
+            cohort = LadderCohort(rawValue: raw) ?? .standard
+        } else {
+            // Pin the draw before the first move, even if the user leaves without saving.
+            let choice: LadderCohort = data == nil ? (cohortForNewInstall ?? LadderCohort.assign()) : .standard
+            defaults.set(choice.rawValue, forKey: ProgressStore.cohortKey)
+            cohort = choice
+        }
+        if let data, let decoded = try? JSONDecoder().decode(State.self, from: data) {
             state = decoded
         } else {
             state = State()
@@ -99,7 +123,8 @@ final class ProgressStore: ObservableObject {
     // MARK: - Boards
 
     func levelPuzzle(_ number: Int) -> Puzzle? {
-        PackStore.shared.level(number, legacy: number <= state.legacyThrough)
+        let control = cohort == .control && (13...120).contains(number)
+        return PackStore.shared.level(number, legacy: control || number <= state.legacyThrough)
     }
 
     func saved(for id: String) -> Board.Saved? { state.saved[id] }

@@ -42,6 +42,15 @@ final class CoachTests: XCTestCase {
         }
     }
 
+    func testDoubleTwoIsImpossibleEvenBeforeTheRunIsFull() throws {
+        var board = Board(puzzle: try XCTUnwrap(PackStore.shared.level(2)))
+        board.place(2, at: 23)
+        let feedback = try XCTUnwrap(Coach.conflict(at: 23, on: board))
+        XCTAssertTrue(feedback.contains("1 + 3"))
+        board.place(1, at: 23)
+        XCTAssertNil(Coach.conflict(at: 23, on: board))
+    }
+
     func testFifthLunchExplainsWhySevenHasNowhereToGo() throws {
         var board = Board(puzzle: try XCTUnwrap(PackStore.shared.level(5)))
         for (cell, value) in [(16, 3), (11, 1), (19, 9), (14, 7)] {
@@ -55,6 +64,11 @@ final class CoachTests: XCTestCase {
         XCTAssertEqual(restored.fittingDigits(at: 22), [3, 4])
         let hint = try XCTUnwrap(restored.hint(preferring: step.cell))
         XCTAssertEqual(hint, Hint(kind: .logic, cell: 22, digit: 4))
+        let preview = Coach.preview(hint, on: restored)
+        XCTAssertTrue(preview.contains("7"))
+        XCTAssertFalse(preview.contains("4"))
+        XCTAssertEqual(restored.hintsUsed, 0)
+        XCTAssertTrue(restored.isEditable(22))
         let message = try XCTUnwrap(Coach.explain(hint, on: restored))
         XCTAssertTrue(message.contains("27"))
         XCTAssertTrue(message.contains("7"))

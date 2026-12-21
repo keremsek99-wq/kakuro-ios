@@ -72,7 +72,7 @@ enum Track {
         Analytics.signal("Play.firstCorrect", ["seconds": String(seconds)])
     }
 
-    static func opened(_ mode: GameMode, tier: String, resumed: Bool, replay: Bool) {
+    static func opened(_ mode: GameMode, tier: String, resumed: Bool, replay: Bool, progress: ProgressStore) {
         var params = ["tier": tier, "replay": String(replay)]
         let scope: String
         switch mode {
@@ -80,6 +80,7 @@ enum Track {
         case .level(let n):
             scope = "Level"
             params["level"] = String(n)
+            params["cohort"] = progress.cohort.rawValue
         }
         Analytics.signal(scope + (resumed ? ".resumed" : ".started"), params)
     }
@@ -92,6 +93,7 @@ enum Track {
         switch mode {
         case .level(let number):
             params["level"] = String(number)
+            params["cohort"] = progress.cohort.rawValue
             if !replay && [1, 3, 5, 13, 22, 40].contains(number) {
                 local.chapters.insert(number)
                 saveMilestones()
@@ -119,6 +121,11 @@ enum Track {
     /// The player wanted a hint and had none left.
     static func hintsEmpty(level: Int, daily: Bool) {
         Analytics.signal("Hint.empty", ["board": daily ? "daily" : "ladder", "level": daily ? "0" : String(level)])
+    }
+
+    static func hintShopClosed(replenished: Bool, daily: Bool) {
+        Analytics.signal("Hint.emptyShopClosed", ["replenished": String(replenished),
+                                                   "board": daily ? "daily" : "ladder"])
     }
 
     static func rewarded(_ result: String) {

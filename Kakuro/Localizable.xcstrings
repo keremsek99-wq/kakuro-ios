@@ -1153,6 +1153,46 @@
         }
       }
     },
+    "Across (%@), down (%@). Which digit fits both?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yatay (%1$@), dikey (%2$@). Hangi rakam ortak?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waagerecht (%1$@), senkrecht (%2$@). Welche Ziffer passt zu beiden?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligne (%1$@), colonne (%2$@). Quel chiffre est commun ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fila (%1$@), columna (%2$@). ¿Qué dígito encaja en ambas?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "横（%1$@）、縦（%2$@）。両方に入る数字は？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가로(%1$@), 세로(%2$@). 둘 다 가능한 숫자는?"
+          }
+        }
+      }
+    },
     "Across, %lld in %lld": {
       "localizations": {
         "tr": {
@@ -1513,6 +1553,46 @@
         }
       }
     },
+    "Another plate in %lld needs %lld. What remains?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld toplamında başka bir tabağa %2$lld gerekiyor. Ne kalıyor?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei %1$lld braucht ein anderer Teller die %2$lld. Was bleibt?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour %1$lld, une autre assiette exige le %2$lld. Que reste-t-il ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para sumar %1$lld, otro plato necesita %2$lld. ¿Qué queda?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合計%1$lldでは別のお皿に%2$lldが必要だよ。何が残る？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "합계 %1$lld에서 다른 접시에 %2$lld이 필요해요. 무엇이 남나요?"
+          }
+        }
+      }
+    },
     "Archive": {
       "localizations": {
         "tr": {
@@ -1829,6 +1909,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "가장자리에서 노란 숫자가 하나만 남은 접시를 찾아요."
+          }
+        }
+      }
+    },
+    "Check the highlighted digit against both totals.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçili rakamı iki toplam için de kontrol et."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe die markierte Zahl mit beiden Summen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifie le chiffre sélectionné avec les deux sommes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba el dígito marcado con ambas sumas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選んだ数字を両方の合計で確認しよう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택한 숫자가 두 합계에 맞는지 확인하세요."
+          }
+        }
+      }
+    },
+    "Check which digits the other plates still need.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer tabaklara hangi rakamlar gerekiyor?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welche Ziffern brauchen die übrigen Teller?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quels chiffres manquent aux autres assiettes ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué dígitos necesitan los demás platos?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのお皿に必要な数字は何かな？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 접시에 어떤 숫자가 필요한지 확인하세요."
           }
         }
       }
@@ -2593,6 +2753,46 @@
         }
       }
     },
+    "For %lld, %lld needs %lld. No other plate can take it.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld için %2$lld koyarsan %3$lld de gerekir. Başka hiçbir tabağa uymuyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei %1$lld erfordert die %2$lld eine %3$lld. Dafür ist kein anderer Teller frei."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour %1$lld, le %2$lld exige le %3$lld. Aucune autre assiette ne peut le prendre."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para %1$lld, el %2$lld exige un %3$lld. No cabe en ningún otro plato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合計%1$lldでは%2$lldに%3$lldが必要。でもほかのお皿に置けないよ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "합계 %1$lld에서 %2$lld을 넣으려면 %3$lld이 필요한데 다른 접시에 놓을 수 없어요."
+          }
+        }
+      }
+    },
     "For %lld, %lld needs %lld. No other plate can take it. That leaves %lld.": {
       "localizations": {
         "tr": {
@@ -3243,6 +3443,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "합이 맞으면 맞는 거예요."
+          }
+        }
+      }
+    },
+    "I’ll try it": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kendim deneyeyim"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selbst versuchen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J’essaie sans aide"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voy a intentarlo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分で試す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "직접 해 볼게요"
           }
         }
       }
@@ -5315,6 +5555,126 @@
         }
       }
     },
+    "Place digit · −1 hint": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yerleştir · −1 ipucu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einsetzen · −1 Tipp"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placer · −1 indice"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colocar · −1 pista"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数字を入れる · ヒント−1"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "숫자 넣기 · 힌트 −1"
+          }
+        }
+      }
+    },
+    "Place digit · −1 hint · +30s": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yerleştir · −1 ipucu · +30 sn"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einsetzen · −1 Tipp · +30 s"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placer · −1 indice · +30 s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colocar · −1 pista · +30 s"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数字を入れる · ヒント−1 · +30秒"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "숫자 넣기 · 힌트 −1 · +30초"
+          }
+        }
+      }
+    },
+    "Placing this digit with a hint will cost you today’s order on this attempt.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu tabağa ipucuyla rakam yerleştirirsen bu denemede siparişi kazanamazsın."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit einem Tipp auf diesem Teller verlierst du den heutigen Auftrag für diesen Versuch."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser un indice ici fait perdre la commande du jour pour cet essai."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar una pista aquí te hará perder el pedido de hoy en este intento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここでヒントを使うと今回の挑戦では注文を達成できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서 힌트를 쓰면 이번 도전에서는 오늘의 주문을 달성할 수 없어요."
+          }
+        }
+      }
+    },
     "Purchase could not be verified. Check your App Store history.": {
       "localizations": {
         "tr": {
@@ -7191,6 +7551,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 앱의 추적 설정은 iOS 설정의 개인정보 보호 및 보안 > 추적에서 바꿀 수 있어요."
+          }
+        }
+      }
+    },
+    "You can’t repeat %lld. Try %@.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld iki kez kullanılamaz. %2$@ dene."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die %1$lld darf nicht doppelt vorkommen. Versuch %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas deux fois le %1$lld. Essaie %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedes repetir el %1$lld. Prueba con %2$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lldは重複できないよ。%2$@を試そう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld은 중복할 수 없어요. %2$@을 시도해 보세요."
+          }
+        }
+      }
+    },
+    "You can’t use %lld twice in %lld.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld toplamında %1$lld iki kez kullanılamaz."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei %2$lld darf die %1$lld nur einmal vorkommen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour faire %2$lld, tu ne peux pas utiliser deux fois le %1$lld."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedes usar %1$lld dos veces para sumar %2$lld."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合計%2$lldでは%1$lldを2回使えないよ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "합계 %2$lld에 %1$lld을 두 번 쓸 수 없어요."
           }
         }
       }

@@ -69,7 +69,7 @@ struct RegularsView: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityValue(Text("\(count)/\(Restaurant.weekGoal)"))
-            Text(count == Restaurant.weekGoal ? "Badge earned!" : "Complete 3 orders by Sunday to earn a badge.")
+            Text(count == Restaurant.weekGoal ? String(localized: "Badge earned!") : String(localized: "Complete 3 orders by Sunday to earn a badge."))
                 .font(Theme.body(15, weight: .bold))
                 .fixedSize(horizontal: false, vertical: true)
             if let puzzle = PackStore.shared.daily(day),

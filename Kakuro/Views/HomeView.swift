@@ -303,7 +303,7 @@ struct HomeView: View {
                 HStack(spacing: 4) {
                     RegularFace(regular: order.guest).frame(width: 32, height: 32)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(done ? "Retry order" : "Daily special")
+                        Text(done ? String(localized: "Retry order") : String(localized: "Daily special"))
                             .font(Theme.body(15, weight: .bold))
                         Text(verbatim: "\(order.guest.name)  \(order.run.across ? "→" : "↓") \(order.run.sum)")
                             .font(Theme.body(13, weight: .bold))
@@ -316,7 +316,7 @@ struct HomeView: View {
                 .frame(height: 46)
             }
             .buttonStyle(ChunkyButtonStyle(fill: .white, radius: 16, depth: 4))
-            .accessibilityLabel(Text(done ? "Retry order" : "Daily special"))
+            .accessibilityLabel(Text(done ? String(localized: "Retry order") : String(localized: "Daily special")))
             .accessibilityValue(Text(order.label))
         } else {
             smallButton(done ? "Daily done" : "Daily special", done ? "checkmark.seal.fill" : "star.fill") {

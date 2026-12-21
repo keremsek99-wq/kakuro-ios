@@ -10,6 +10,10 @@ A Kakuro puzzle game for iPhone (iOS 17+), built with SwiftUI and XcodeGen.
 - The daily challenge rotates at 00:00 UTC. A hint adds 30 seconds to ranked time, including after resume. Five completed puzzles unlock an optional order. Solve the marked plates without hints to collect a keepsake. Three distinct orders in a Monday–Sunday week earn a badge.
 - Analytics are disabled by default. On-device milestone flags measure first play, the first correct entry, selected completions and returns on days 1 and 7, starting at the first visit on this version.
 
+## Optional ladder comparison
+
+By default every new player receives the new rotation. Only a build with the Swift compilation condition `LADDER_EXPERIMENT` assigns new installations equally to the previous or revised layouts on levels 13–120. The assignment is saved before the first board. Returning players keep their original group. Compare first-time completions at 22 and 40 among players reaching 13, excluding replays and the standard group. Events include a cohort field. Remote measurement would require a separate analytics configuration and a corresponding privacy notice.
+
 ## Verification
 
 Run `xcodegen generate` on macOS and test the Kakuro scheme on an iPhone simulator. Pull requests run the simulator suite and screenshot flow without signing. Before a store release, verify the no-fill and retry paths, purchase approval, restore, ad removal and leaderboard delivery in a sandbox. Release script tests use mocks and never contact Apple.
@@ -28,7 +32,7 @@ Pack format, one record per puzzle:
 | Field | Meaning |
 |---|---|
 | `n` or `date` | ladder position, or ISO date for a daily |
-| `tier` | `intro` (5x5), `easy` (6x6), `medium` (8x8), `hard` (10x10) |
+| `tier` | `intro` (5x5), `easy` (6x6), `medium` (8x8), `hard` (9x9) |
 | `r`, `c` | grid size; row 0 and column 0 hold clues only |
 | `mask` | one string per row, `.` white cell, `#` block |
 | `sol` | digits of the white cells in row-major order |

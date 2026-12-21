@@ -60,9 +60,39 @@ enum Coach {
         }
     }
 
+    /// Explain contradictions that follow from the written digits alone.
+    static func conflict(at cell: Int, on board: Board) -> String? {
+        guard board.isEditable(cell), board.values[cell] != 0 else { return nil }
+        let digit = board.values[cell]
+        for run in board.puzzle.runs(through: cell) {
+            let total = run.sum
+            if run.cells.count == 2, total == digit * 2 {
+                let pairs = Digits.combos(length: 2, sum: total)
+                if pairs.count == 1, let mask = pairs.first {
+                    let pair = Digits.list(mask).map(String.init).joined(separator: " + ")
+                    return String(localized: "You can’t repeat \(digit). Try \(pair).")
+                }
+            }
+            if run.cells.contains(where: { $0 != cell && board.values[$0] == digit }) ||
+                (run.cells.count == 2 && total == digit * 2) {
+                return String(localized: "You can’t use \(digit) twice in \(total).")
+            }
+        }
+        return nil
+    }
+
+    /// A preview may rule a candidate out but never locks a plate or spends a hint.
+    static func preview(_ hint: Hint, on board: Board) -> String {
+        if hint.kind == .mistake {
+            return conflict(at: hint.cell, on: board) ?? String(localized: "Check the highlighted digit against both totals.")
+        }
+        return explain(hint, on: board, preview: true) ??
+            String(localized: "Check which digits the other plates still need.")
+    }
+
     /// Call before applying the hint. Only give a specific reason when the visible
     /// rules prove it. Longer deduction chains use the game's general explanation.
-    static func explain(_ hint: Hint, on board: Board) -> String? {
+    static func explain(_ hint: Hint, on board: Board, preview: Bool = false) -> String? {
         let cell = hint.cell
         let runs = board.puzzle.runs(through: cell)
         guard runs.count == 2, board.isEditable(cell),
@@ -81,6 +111,7 @@ enum Coach {
             }
             let row = options(runs[0])
             let column = options(runs[1])
+            if preview { return String(localized: "Across (\(row)), down (\(column)). Which digit fits both?") }
             return String(localized: "Across (\(row)), down (\(column)). Only \(digit) fits both.")
         }
 
@@ -91,6 +122,7 @@ enum Coach {
             let keys = neighbours.map { board.fittingDigits(at: $0) }
             let total = run.sum
             if keys.contains(Set([other])) {
+                if preview { return String(localized: "Another plate in \(total) needs \(other). What remains?") }
                 return String(localized: "Another plate in \(total) needs \(other). That leaves \(digit) here.")
             }
             let alternatives = board.combos(for: run).filter { $0.contains(other) }
@@ -99,6 +131,7 @@ enum Coach {
             for needed in first where needed != other && !fixed.contains(needed) {
                 guard alternatives.allSatisfy({ $0.contains(needed) }),
                       !keys.contains(where: { $0.contains(needed) }) else { continue }
+                if preview { return String(localized: "For \(total), \(other) needs \(needed). No other plate can take it.") }
                 return String(localized: "For \(total), \(other) needs \(needed). No other plate can take it. That leaves \(digit).")
             }
         }

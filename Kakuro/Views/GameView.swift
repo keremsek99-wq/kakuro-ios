@@ -33,6 +33,8 @@ struct GameView: View {
     @State private var solved = false
     @State private var newBest = false
     @State private var showHints = false
+    @State private var pendingHint: Hint?
+    @State private var showPreview = false
     @State private var showNoAds = false
     @State private var offerNoAds = false
     /// Otto cheers for a moment when a guest is served.
@@ -123,7 +125,19 @@ struct GameView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase != .active, !solved { progress.save(board, seconds: seconds) }
         }
-        .sheet(isPresented: $showHints) {
+        .confirmationDialog("Hint", isPresented: $showPreview, titleVisibility: .visible, presenting: pendingHint) { hint in
+            if isDaily {
+                Button("Place digit · −1 hint · +30s") { useHint(hint) }
+            } else {
+                Button("Place digit · −1 hint") { useHint(hint) }
+            }
+            Button("I’ll try it", role: .cancel) {}
+        } message: { hint in
+            Text(previewText(hint))
+        }
+        .sheet(isPresented: $showHints, onDismiss: {
+            Track.hintShopClosed(replenished: progress.state.hints > 0, daily: isDaily)
+        }) {
             HintShopView().environmentObject(progress).environmentObject(store)
         }
         .sheet(isPresented: $showNoAds) { NoAdsView().environmentObject(store) }
@@ -287,7 +301,7 @@ struct GameView: View {
                 changed()
             }
             .disabled(solved || !(selected.map { board.isEditable($0) && (board.notes[$0] != 0 || board.values[$0] != 0) } ?? false))
-            actionButton("Hint", "lightbulb", action: useHint)
+            actionButton("Hint", "lightbulb", action: previewHint)
                 .overlay(alignment: .topTrailing) {
                     Text("\(progress.state.hints)")
                         .font(Theme.body(13, weight: .heavy))
@@ -350,7 +364,7 @@ struct GameView: View {
             .buttonStyle(ChunkyButtonStyle(fill: notesMode ? Theme.coral : .white,
                                            edge: notesMode ? Theme.coralEdge : Theme.creamEdge,
                                            text: notesMode ? .white : Theme.dark, radius: 14))
-            .accessibilityLabel(Text(notesMode ? "Notes on" : "Notes off"))
+            .accessibilityLabel(Text(notesMode ? String(localized: "Notes on") : String(localized: "Notes off")))
         }
     }
 
@@ -416,7 +430,7 @@ struct GameView: View {
                 if let newRegular {
                     NewRegularBanner(regular: newRegular)
                 } else if earnedStars < 3 && !isDaily {
-                    Text(hintsUsed > 0 ? "No hints next time earns another star." : "No wrong digits next time earns another star.")
+                    Text(hintsUsed > 0 ? String(localized: "No hints next time earns another star.") : String(localized: "No wrong digits next time earns another star."))
                         .font(Theme.body(15, weight: .semibold))
                         .foregroundStyle(Theme.soft)
                         .multilineTextAlignment(.center)
@@ -521,6 +535,16 @@ struct GameView: View {
         }
         beginAttempt()
         #if DEBUG
+        // Replay real opening moves only in ephemeral simulator screenshot sessions.
+        if Ads.screenshotMode, UserDefaults.standard.bool(forKey: "demoLesson"),
+           case .level(let number) = mode, [1, 5].contains(number), board.isEmpty {
+            for _ in 0..<(number == 1 ? 2 : 4) {
+                guard let step = Coach.lesson(level: number, board: board) else { break }
+                board.place(board.puzzle.solution[step.cell], at: step.cell)
+            }
+            coach()
+            if number == 5 { previewHint() }
+        }
         // CI screenshots: -demoSelect YES serves two guests and selects the next plate.
         if UserDefaults.standard.bool(forKey: "demoSelect"), board.isEmpty {
             let puzzle = board.puzzle
@@ -550,7 +574,7 @@ struct GameView: View {
         case .level(let number): isReplay = number < progress.state.level
         }
         Track.opened(mode, tier: board.puzzle.tier.rawValue,
-                     resumed: progress.saved(for: board.puzzle.id) != nil, replay: isReplay)
+                     resumed: progress.saved(for: board.puzzle.id) != nil, replay: isReplay, progress: progress)
     }
 
     private func enter(_ digit: Int) {
@@ -570,6 +594,7 @@ struct GameView: View {
         guard placed, !solved else { return }
         if (progress.state.showMistakes && board.isWrong(cell)) ||
             !board.conflicts().subtracting(clashesBefore).isEmpty {
+            hintMessage = Coach.conflict(at: cell, on: board)
             Feedback.clash()
             bounce([cell])
         } else if let run = board.completedRun(at: cell) {
@@ -660,13 +685,28 @@ struct GameView: View {
         }
     }
 
-    private func useHint() {
+    private func previewText(_ hint: Hint) -> String {
+        let text = Coach.preview(hint, on: board)
+        guard let order = dailyOrder, order.run.cells.contains(hint.cell),
+              board.hinted.isDisjoint(with: order.run.cells) else { return text }
+        return text + "\n\n" + String(localized: "Placing this digit with a hint will cost you today’s order on this attempt.")
+    }
+
+    private func previewHint() {
         guard !solved, let hint = board.hint(preferring: selected) else { return }
-        guard progress.useHint() else {
+        guard progress.state.hints > 0 else {
             Track.hintsEmpty(level: levelNumber, daily: isDaily)
             showHints = true
             return
         }
+        pendingHint = hint
+        selected = hint.cell
+        hintMessage = Coach.preview(hint, on: board)
+        showPreview = true
+    }
+
+    private func useHint(_ hint: Hint) {
+        guard !solved, board.isEditable(hint.cell), progress.useHint() else { return }
         Track.hintUsed(kind: "\(hint.kind)", level: levelNumber, daily: isDaily)
         let reason = Coach.explain(hint, on: board)
         board.apply(hint)
