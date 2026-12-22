@@ -9,21 +9,68 @@ final class PackTests: XCTestCase {
         XCTAssertEqual(packs.level(1)?.id, "L-1")
         XCTAssertEqual(packs.level(1)?.tier, .intro)
         XCTAssertNil(packs.level(0))
-        // Past the end the ladder starts over.
-        XCTAssertNotNil(packs.level(601))
+        XCTAssertEqual(packs.level(601)?.solution, packs.level(1)?.solution)
+        XCTAssertEqual(packs.level(601)?.id, "L-601")
+        XCTAssertEqual(packs.level(637, legacy: true)?.id, "L-637")
     }
 
-    /// Every bundled level parses and can be finished by the hint logic alone:
-    /// propagation leaves exactly the solution, with no guessing.
+    func testLegacyLevelsRestoreOriginalLayoutAndSolution() throws {
+        let packs = PackStore.shared
+        let old = try XCTUnwrap(packs.level(37, legacy: true))
+        let current = try XCTUnwrap(packs.level(37))
+        XCTAssertEqual(old.id, current.id)
+        XCTAssertNotEqual(old.white, current.white)
+        XCTAssertEqual(old.whiteCells.map { String(old.solution[$0]) }.joined(), "179426351968431652879")
+        XCTAssertEqual(packs.level(3, legacy: true)?.solution, packs.level(5)?.solution)
+        XCTAssertEqual(packs.level(121, legacy: true)?.tier, .hard)
+        XCTAssertEqual(packs.level(1, legacy: true)?.solution, packs.level(1)?.solution)
+    }
+
     func testFirstOfTier() {
         let packs = PackStore.shared
         XCTAssertTrue(packs.isFirstOfTier(1))
         XCTAssertFalse(packs.isFirstOfTier(2))
         XCTAssertTrue(packs.isFirstOfTier(13), "easy starts after the warm-up")
         let firsts = (1...packs.levelCount).filter { packs.isFirstOfTier($0) }
-        XCTAssertEqual(firsts.count, Tier.allCases.count, "each tier opens once")
+        XCTAssertEqual(firsts, [1, 13, 121, 125])
+        XCTAssertEqual(packs.level(121)?.tier, .medium)
+        XCTAssertEqual(packs.level(125)?.tier, .hard)
     }
 
+    func testEasyBoardsHaveAnOpeningMoveAndRotateLayouts() throws {
+        var layouts: [[Bool]] = []
+        for number in 13...120 {
+            let puzzle = try XCTUnwrap(PackStore.shared.level(number))
+            XCTAssertEqual(puzzle.tier, .easy)
+            let board = Board(puzzle: puzzle)
+            XCTAssertTrue(puzzle.whiteCells.contains { board.fittingDigits(at: $0).count == 1 },
+                          "no opening single at \(number)")
+            XCTAssertFalse(layouts.suffix(4).contains(puzzle.white), "layout repeats at \(number)")
+            layouts.append(puzzle.white)
+        }
+        XCTAssertEqual(Set(layouts).count, 12)
+    }
+
+    /// When learning the game or first seeing a larger medium or hard board,
+    /// the keypad alone should always offer a single-candidate move somewhere.
+    func testTeachingBoardsCanBeSolvedWithSingleCandidates() throws {
+        for number in [1, 2, 3, 4, 121, 125] {
+            let puzzle = try XCTUnwrap(PackStore.shared.level(number))
+            var board = Board(puzzle: puzzle)
+            for _ in 0..<puzzle.whiteCount {
+                let next = puzzle.whiteCells.first {
+                    board.values[$0] == 0 && board.fittingDigits(at: $0).count == 1
+                }
+                let cell = try XCTUnwrap(next, "no single left on \(number)")
+                let digit = try XCTUnwrap(board.fittingDigits(at: cell).first)
+                board.place(digit, at: cell)
+            }
+            XCTAssertTrue(board.isSolved, "single choices failed at \(number)")
+        }
+    }
+
+    /// Every bundled level parses and can be finished by the hint logic alone:
+    /// propagation leaves exactly the solution, with no guessing.
     func testEveryLevelIsSolvableByLogic() {
         let packs = PackStore.shared
         for number in 1...packs.levelCount {

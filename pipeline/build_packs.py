@@ -3,7 +3,7 @@
     python pipeline/build_packs.py            # both packs
     python pipeline/build_packs.py levels     # one of them
 
-Output: Kakuro/Resources/levels.json and daily.json. Deterministic: the same level
+Output: Kakuro/Resources/levels.json, levels-v1.json and daily.json. The same level
 number or date always yields the same puzzle, so CI can re-derive any of them.
 """
 
@@ -15,9 +15,11 @@ import os
 import sys
 from multiprocessing import Pool
 
+from easy_ladder import easy_puzzle
 from kakurogen import generate
 
-VERSION = 1
+LADDER_VERSION = 2
+DAILY_VERSION = 1
 LEVELS = 600
 DAILY_START = dt.date(2027, 1, 1)
 DAILY_DAYS = 730
@@ -31,15 +33,27 @@ SHAPES = {
     "hard": (9, 9, 0.24),
 }
 INTRO_LEVELS = 12
+EASY_LEVELS = range(INTRO_LEVELS + 1, 121)
+
+# Reuse the v1 seeds. The first four warm-ups and the first medium (121)
+# and hard (125) boards can all be solved by following single candidates.
+REORDERED = {
+    3: 5, 4: 6, 5: 3, 6: 9, 7: 8, 8: 10, 9: 7, 10: 11, 11: 12, 12: 4,
+    121: 147, 147: 121, 122: 123, 123: 122, 125: 305, 305: 125,
+}
+CHANGED = sorted(set(EASY_LEVELS) | REORDERED.keys())
 
 
-def tier_for_level(n: int) -> str:
+def original_tier(n: int) -> str:
     if n <= INTRO_LEVELS:
         return "intro"
     if n <= 120:
         return "easy"
-    # after level 120 the ladder cycles easy, medium, medium, hard so sessions vary
     return ("medium", "hard", "easy", "medium")[n % 4]
+
+
+def tier_for_level(n: int) -> str:
+    return original_tier(REORDERED.get(n, n))
 
 
 def tier_for_day(ordinal: int) -> str:
@@ -59,8 +73,15 @@ def _make(kind: int, key: int, tier: str) -> dict:
 
 
 def make_level(n: int) -> dict:
-    puzzle = _make(1, n, tier_for_level(n))
+    if n in EASY_LEVELS:
+        puzzle = easy_puzzle(n - EASY_LEVELS.start)
+    else:
+        puzzle = _make(1, REORDERED.get(n, n), tier_for_level(n))
     return {"n": n, **puzzle}
+
+
+def make_legacy_level(n: int) -> dict:
+    return {"n": n, **_make(1, n, original_tier(n))}
 
 
 def make_daily(ordinal: int) -> dict:
@@ -75,14 +96,17 @@ def main() -> None:
     with Pool() as pool:
         if which in ("all", "levels"):
             levels = pool.map(make_level, range(1, LEVELS + 1), chunksize=8)
+            legacy = pool.map(make_legacy_level, CHANGED, chunksize=4)
             with open(os.path.join(out, "levels.json"), "w") as f:
-                json.dump({"version": VERSION, "levels": levels}, f, separators=(",", ":"))
-            print("levels", len(levels))
+                json.dump({"version": LADDER_VERSION, "levels": levels}, f, separators=(",", ":"))
+            with open(os.path.join(out, "levels-v1.json"), "w") as f:
+                json.dump({"version": 1, "levels": legacy}, f, separators=(",", ":"))
+            print("levels", len(levels), "legacy", len(legacy))
         if which in ("all", "daily"):
             first = DAILY_START.toordinal()
             days = pool.map(make_daily, range(first, first + DAILY_DAYS), chunksize=8)
             with open(os.path.join(out, "daily.json"), "w") as f:
-                json.dump({"version": VERSION, "days": days}, f, separators=(",", ":"))
+                json.dump({"version": DAILY_VERSION, "days": days}, f, separators=(",", ":"))
             print("days", len(days))
 
 

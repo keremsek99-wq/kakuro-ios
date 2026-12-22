@@ -4,6 +4,26 @@ import AppTrackingTransparency
 @preconcurrency import GoogleMobileAds
 import UserMessagingPlatform
 
+/// At most one outstanding request, including any wait after a failed load.
+/// A new foreground or shop visit can retry an empty cache without looping on no-fill.
+struct RewardedLoad {
+    private(set) var inFlight = false
+    private var retryAt = Date.distantPast
+    private var backoff: TimeInterval = 2
+
+    mutating func begin(now: Date = Date()) -> TimeInterval? {
+        guard !inFlight else { return nil }
+        inFlight = true
+        return max(0, min(30, retryAt.timeIntervalSince(now)))
+    }
+
+    mutating func end(success: Bool, now: Date = Date()) {
+        inFlight = false
+        retryAt = success ? .distantPast : now.addingTimeInterval(backoff)
+        backoff = success ? 2 : min(30, backoff * 2)
+    }
+}
+
 /// Google AdMob: consent first (UMP, shown where the law asks for it), then the
 /// iOS tracking prompt, then the SDK. The prompt is requested on first launch,
 /// once the app is active, and the SDK does not start until that decision is in.
@@ -21,6 +41,9 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     }
 
     @Published private(set) var rewardedReady = false
+    @Published private var rewardedLoad = RewardedLoad()
+    @Published private var presentingReward = false
+    var rewardedBusy: Bool { preparing || rewardedLoad.inFlight || presentingReward }
     @Published private(set) var privacyOptionsRequired = false
 
     /// Set by the game screen; an interstitial never shows anywhere else.
@@ -32,7 +55,8 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     private var interstitialLoadedAt = Date.distantPast
     private var interstitialWanted = false
     private var started = false
-    private var preparing = false
+    @Published private var preparing = false
+    private var loadingInterstitial = false
     /// True once this launch has a tracking decision (Allow, Don't Allow, or restricted).
     /// Stays false when the prompt could not be shown, so the next foreground retries.
     private var trackingDecided = false
@@ -43,14 +67,15 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     private var lastFullScreenAd = Date()
     /// Solved levels since the last interstitial (this session).
     private var levelsSinceInterstitial = 0
-    private var rewardEarned = false
+    private var rewardID: UUID?
     private var onRewardedDone: ((RewardedResult) -> Void)?
     private var onInterstitialDone: (() -> Void)?
+    private var interstitialLevel = 0
 
     private override init() {
         super.init()
         // Ads kept in memory while the app slept may have expired.
-        NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification,
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification,
                                                object: nil, queue: .main) { _ in
             Task { @MainActor in Ads.shared.refreshIfStale() }
         }
@@ -150,7 +175,6 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         interstitialWanted = AdPolicy.preloadsInterstitial(level: level, noAds: noAds)
         if !interstitialWanted { interstitial = nil }
         refreshIfStale()
-        if interstitialWanted { Task { await loadInterstitial() } }
     }
 
     /// Shows the system tracking prompt once, after the first screen has settled.
@@ -182,10 +206,7 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         MobileAds.shared.requestConfiguration.maxAdContentRating = .general
         applyPersonalization()
         MobileAds.shared.start()
-        Task {
-            await loadRewarded()
-            await loadInterstitial()
-        }
+        refreshIfStale()
     }
 
     /// Personalized ads only after Allow. Otherwise non-personalized requests, and no
@@ -205,22 +226,33 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         return request
     }
 
-    /// Google counts an ad as expired an hour after loading: drop stale ones, load fresh.
+    /// Used by the hint shop, including a retry after an offline launch.
+    func prepareRewarded() {
+        if started { refreshIfStale() } else { prepareIfNeeded() }
+    }
+
+    /// A missing ad needs another request just as much as an expired one.
     func refreshIfStale() {
-        if rewarded != nil, !AdPolicy.isFresh(loadedAt: rewardedLoadedAt) {
+        guard started else { return }
+        if !presentingReward, !AdPolicy.isFresh(loadedAt: rewardedLoadedAt) {
             rewarded = nil
             rewardedReady = false
-            Task { await loadRewarded() }
         }
-        if interstitial != nil, !AdPolicy.isFresh(loadedAt: interstitialLoadedAt) {
+        if onInterstitialDone == nil, !AdPolicy.isFresh(loadedAt: interstitialLoadedAt) {
             interstitial = nil
-            Task { await loadInterstitial() }
         }
+        if rewarded == nil, !presentingReward { Task { await loadRewarded() } }
+        if interstitialWanted, interstitial == nil { Task { await loadInterstitial() } }
     }
 
     private func loadRewarded() async {
-        guard started, rewarded == nil, !rewardedUnit.isEmpty else { return }
+        guard started, rewarded == nil, !presentingReward, !rewardedUnit.isEmpty,
+              let delay = rewardedLoad.begin() else { return }
+        defer { rewardedLoad.end(success: rewarded != nil) }
         do {
+            if delay > 0 { try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000)) }
+            guard UIApplication.shared.applicationState == .active,
+                  ConsentInformation.shared.canRequestAds else { return }
             let ad = try await RewardedAd.load(with: rewardedUnit, request: adRequest())
             ad.fullScreenContentDelegate = self
             rewarded = ad
@@ -232,9 +264,13 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     }
 
     private func loadInterstitial() async {
-        guard started, interstitialWanted, interstitial == nil, !interstitialUnit.isEmpty else { return }
+        guard started, !loadingInterstitial, interstitialWanted, interstitial == nil,
+              !interstitialUnit.isEmpty, ConsentInformation.shared.canRequestAds else { return }
+        loadingInterstitial = true
+        defer { loadingInterstitial = false }
         do {
             let ad = try await InterstitialAd.load(with: interstitialUnit, request: adRequest())
+            guard interstitialWanted else { return }
             ad.fullScreenContentDelegate = self
             interstitial = ad
             interstitialLoadedAt = Date()
@@ -243,23 +279,38 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         }
     }
 
-    /// Shows a rewarded ad; `completion(.earned)` only when the reward was earned.
+    /// Bind the reward callback to this presentation. A stale callback cannot
+    /// credit the next video, and each completion is consumed at most once.
     func showRewarded(completion: @escaping (RewardedResult) -> Void) {
         refreshIfStale()
-        guard let ad = rewarded, let top = Ads.topViewController() else {
+        guard !presentingReward, onInterstitialDone == nil, rewardedReady,
+              let ad = rewarded, let top = Ads.topViewController(),
+              UIApplication.shared.applicationState == .active,
+              ConsentInformation.shared.canRequestAds else {
             completion(.unavailable)
-            Task { await loadRewarded() }
             return
         }
-        rewardEarned = false
+        let id = UUID()
+        rewardID = id
+        presentingReward = true
+        rewardedReady = false
         onRewardedDone = completion
         ad.present(from: top) {
-            Task { @MainActor in Ads.shared.rewardEarned = true }
+            Task { @MainActor in Ads.shared.resolveReward(id, result: .earned) }
         }
+    }
+
+    private func resolveReward(_ id: UUID, result: RewardedResult) {
+        guard rewardID == id else { return }
+        rewardID = nil
+        let done = onRewardedDone
+        onRewardedDone = nil
+        done?(result)
     }
 
     /// After a solved puzzle, on the way to the next one: maybe an interstitial, then `next`.
     func interstitialThen(level: Int, noAds: Bool, _ next: @escaping () -> Void) {
+        guard onInterstitialDone == nil, !presentingReward else { return }
         levelsSinceInterstitial += 1
         let since = Date().timeIntervalSince(lastFullScreenAd)
         guard AdPolicy.interstitialAllowed(level: level, noAds: noAds, secondsSinceLast: since,
@@ -269,14 +320,14 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
             return
         }
         refreshIfStale()
-        guard let ad = interstitial, let top = Ads.topViewController() else {
+        guard let ad = interstitial, let top = Ads.topViewController(),
+              ConsentInformation.shared.canRequestAds else {
             if configured && started { Track.interstitial(level: level, result: "unavailable") }
             next()
             return
         }
-        Track.interstitial(level: level, result: "shown")
-        NoAdsOffer.countInterstitial()
         onInterstitialDone = next
+        interstitialLevel = level
         ad.present(from: top)
     }
 
@@ -297,32 +348,34 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     // MARK: - FullScreenContentDelegate
 
     func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
-        finish(ad)
+        finish(ad, failed: false)
     }
 
     func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
-        finish(ad)
+        finish(ad, failed: true)
     }
 
-    private func finish(_ ad: FullScreenPresentingAd) {
+    private func finish(_ ad: FullScreenPresentingAd, failed: Bool) {
         if (ad as AnyObject) === rewarded {
             rewarded = nil
-            rewardedReady = false
-            // A rewarded ad also counts as an ad break for the interstitial clock.
-            lastFullScreenAd = Date()
-            let done = onRewardedDone
-            onRewardedDone = nil
-            let earned = rewardEarned
-            // The reward callback can land just before or after the dismiss.
+            if !failed { lastFullScreenAd = Date() }
+            // The reward callback can arrive just after a normal dismissal.
             Task {
-                try? await Task.sleep(nanoseconds: 150_000_000)
-                done?(earned || self.rewardEarned ? .earned : .closed)
+                if let id = rewardID {
+                    if !failed { try? await Task.sleep(nanoseconds: 300_000_000) }
+                    resolveReward(id, result: failed ? .unavailable : .closed)
+                }
+                presentingReward = false
+                await loadRewarded()
             }
-            Task { await loadRewarded() }
-        } else {
+        } else if (ad as AnyObject) === interstitial {
             interstitial = nil
-            lastFullScreenAd = Date()
-            levelsSinceInterstitial = 0
+            Track.interstitial(level: interstitialLevel, result: failed ? "unavailable" : "shown")
+            if !failed {
+                NoAdsOffer.countInterstitial()
+                lastFullScreenAd = Date()
+                levelsSinceInterstitial = 0
+            }
             let done = onInterstitialDone
             onInterstitialDone = nil
             done?()

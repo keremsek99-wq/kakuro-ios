@@ -52,7 +52,9 @@ enum Reminders {
             guard out.count < daysAhead,
                   let day = calendar.date(byAdding: .day, value: offset, to: today),
                   let fire = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day) else { continue }
-            if offset == 0 && (todayDone || fire <= now) { continue }
+            guard fire > now else { continue }
+            // 19:00 is local, but the daily board rolls over at UTC midnight.
+            if todayDone && PackStore.dayString(fire) == PackStore.dayString(now) { continue }
             out.append(fire)
         }
         return out

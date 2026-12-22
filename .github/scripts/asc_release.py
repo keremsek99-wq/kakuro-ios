@@ -6,8 +6,8 @@ update : when the live version is out, opens the version in project.yml (MARKETI
          Does nothing while another version is in review.
 fill   : writes the store texts, URLs, category, age rating answers and review details below.
 check  : prints what App Review needs and what is missing. Changes nothing.
-submit : attaches the newest processed build of this version, queues the in-app purchases
-         that are ready, and submits the version for review.
+submit : attaches the newest processed build and queues eligible in-app purchases.
+         First purchases of each type must go with the app version in App Store Connect.
 Env: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, ASC_APP_ID
 """
 import os, sys, time
@@ -15,6 +15,11 @@ import jwt, requests
 
 BASE = "https://api.appstoreconnect.apple.com"
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
+PRODUCTS = {
+    "com.keremsekerci.kakuro.hints20": "CONSUMABLE",
+    "com.keremsekerci.kakuro.hints60": "CONSUMABLE",
+    "com.keremsekerci.kakuro.noads": "NON_CONSUMABLE",
+}
 
 
 def headers():
@@ -43,29 +48,82 @@ def need(cond, what):
     if not cond:
         missing.append(what)
 
+
+def purchase_plan(app):
+    """Inspect the three products the game sells. Never submit unrelated products."""
+    result = call("GET", f"/v1/apps/{app}/inAppPurchasesV2", params={"limit": 50})
+    if (not isinstance(result, dict) or result.get("error") or not isinstance(result.get("data"), list)
+            or (result.get("links") or {}).get("next")):
+        sys.exit("Cannot verify the complete in-app purchase catalog. Check App Store Connect before submitting.")
+    found = {}
+    for product in result["data"]:
+        attrs = product.get("attributes") or {}
+        sku = attrs.get("productId")
+        if sku not in PRODUCTS:
+            continue
+        state = attrs.get("state")
+        print(f"iap {sku}: {state}")
+        if (sku in found or not product.get("id") or attrs.get("inAppPurchaseType") != PRODUCTS[sku]
+                or state not in {"APPROVED", "IN_REVIEW", "WAITING_FOR_REVIEW", "READY_TO_SUBMIT"}):
+            sys.exit(f"Check the product type, unique ID and review status for {sku} in App Store Connect.")
+        found[sku] = (product["id"], state)
+    absent = PRODUCTS.keys() - found.keys()
+    if absent:
+        sys.exit("Missing in-app purchases in App Store Connect: " + ", ".join(sorted(absent)))
+    if len({key for key, _ in found.values()}) != len(PRODUCTS):
+        sys.exit("Duplicate App Store Connect IDs in the purchase catalog. Check all three products.")
+    approved = {PRODUCTS[sku] for sku, (_, state) in found.items() if state == "APPROVED"}
+    ready = {sku: key for sku, (key, state) in found.items() if state == "READY_TO_SUBMIT"}
+    first = [sku for sku in ready if PRODUCTS[sku] not in approved]
+    if first:
+        sys.exit("Attach the first purchases to the app version in App Store Connect and submit them "
+                 "with that version. Check the App Review message if rejected. Products: " + ", ".join(first))
+    return ready
+
+
+def queue_purchases(ready):
+    for sku, key in ready.items():
+        result = call("POST", "/v1/inAppPurchaseSubmissions", json={"data": {
+            "type": "inAppPurchaseSubmissions", "relationships": {
+                "inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": key}}
+            }}})
+        if not result or result.get("error") or not (result.get("data") or {}).get("id"):
+            sys.exit(f"Could not confirm submission of {sku}. No version submitted. Check its status "
+                     "in App Store Connect and attach it to the version if required.")
+        print(f"iap {sku} queued")
+
+
 PAGES = "https://keremsek99-wq.github.io/kakuro-ios"
 DESCRIPTION = """Otto runs a tiny lunch counter on Harbor Street, and his guests are very particular about numbers.
 
 Otto's Counter is Kakuro, the cross-sum puzzle, served the cozy way. Every guest wants an exact total. Fill the plates with the digits 1 to 9 so each guest gets precisely what they ordered, and never serve one guest the same digit twice.
 
 WHY YOU'LL STAY FOR SECONDS
-• 600 lunches, from 5×5 warm-ups to busy 8×8 counters
+• 600 lunches, from 4×4 warm-ups to busy 8×8 counters
 • Every lunch has exactly one answer and can be solved by logic alone. No guessing, ever.
 • A new daily special every day, with a streak and a Game Center leaderboard
 • Stuck? Otto explains why a digit has to go where it goes, instead of just filling it in
 • Notes, undo, and a hold-to-note shortcut that pencils in every digit that still fits
 • Twelve regulars join the counter as you play, each with their own take on lunch
-• Gentle sounds and haptics you can switch off, and VoiceOver support
+• Gentle haptics, optional sounds and VoiceOver support
 
 PLAY YOUR WAY
-Free to play with ads. A one-time purchase removes ads for good. Extra hints are available as one-time purchases too."""
+Free to play. A one-time purchase removes ads between puzzles. Optional videos for extra hints stay available. You can also buy packs of 20 or 60 hints."""
 KEYWORDS = "cross sums,number puzzle,sudoku,math,logic,brain,daily puzzle,cozy,otter,sums,calm,numbers"
 PROMO = "A new daily special every day. Feed the guests, keep your streak."
 SUBTITLE = "Cozy number puzzles"
 COPYRIGHT = "2026 Kerem Şekerci"
-NOTES = ("No sign-in needed. The free version shows an interstitial ad after Lunch 6 and offers rewarded ads for hints. "
-         "In-app purchases: No ads (non-consumable), 20 hints and 60 hints (consumable), under Hints and Settings > No ads. "
-         "Restore purchase is in Settings.")
+NOTES = """1. Purpose and audience: Otto's Counter is a single-player Kakuro (cross-sum) number puzzle for adults and teens who like logic puzzles. It offers calm, offline-friendly logic practice: 600 ladder puzzles and one daily puzzle, each with exactly one solution reachable by logic.
+
+2. Using the app: no account or login. Launch the app and tap Open the counter. The first lunch teaches the rules step by step. Tap a plate, then a digit. Hint explains the next logical move before placing it. The daily special is on the home screen. All features work without sample files.
+
+3. External services: Google AdMob (ads) with Google User Messaging Platform (consent), Apple StoreKit (In-App Purchase), Apple Game Center (optional leaderboards), iOS local notifications (optional daily reminder, scheduled on the device). We run no servers and no analytics service.
+
+4. Regions: the game works the same in every available region. The ad consent form appears only where the law requires it (for example EEA and UK). Prices are shown in the local currency by the App Store.
+
+5. Regulated industry or third-party material: not applicable. All art, puzzles and text are our own.
+
+6. In-App Purchase: Remove Ads (non-consumable) turns off ads between puzzles; optional rewarded videos for hints stay available. Hints 20 and Hints 60 (consumable) add hints. Remove ads is on the home screen; hint packs open by tapping the hint count on the home screen. Settings > Restore ad removal restores Remove Ads. Interstitial ads can appear from the end of Lunch 6."""
 BOOL_KEYS = {"advertising", "gambling", "healthOrWellnessTopics", "lootBox", "messagingAndChat", "parentalControls",
              "ageAssurance", "unrestrictedWebAccess", "userGeneratedContent", "seventeenPlus",
              "datingAndRelationships", "sharedLocation", "socialMedia", "socialMediaAgeRestricted"}
@@ -148,6 +206,9 @@ def update(app):
         return
     busy = [k for k, x in states.items() if k != target and x not in ("READY_FOR_SALE", "REMOVED_FROM_SALE", "DEVELOPER_REMOVED_FROM_SALE", "REPLACED_WITH_NEW_VERSION")]
     if busy:
+        if any(states[k] in {"REJECTED", "METADATA_REJECTED", "INVALID_BINARY"} for k in busy):
+            sys.exit("Resolve the existing version in App Store Connect before updating: "
+                     + ", ".join(f"{k}={states[k]}" for k in busy))
         print("waiting: " + ", ".join(f"{k}={states[k]}" for k in busy))
         return
     builds = call("GET", "/v1/builds", params={"filter[app]": app, "filter[preReleaseVersion.version]": target,
@@ -155,6 +216,9 @@ def update(app):
     if not builds:
         print(f"no processed build of {target} yet")
         return
+    ready = purchase_plan(app)
+    if ready:
+        sys.exit("Update does not queue purchases. Submit pending products first: " + ", ".join(ready))
     if not mine:
         r = call("POST", "/v1/appStoreVersions", json={"data": {"type": "appStoreVersions",
                  "attributes": {"platform": "IOS", "versionString": target, "releaseType": "AFTER_APPROVAL"},
@@ -190,6 +254,8 @@ def update(app):
 
 def main():
     mode = sys.argv[1]
+    if mode not in {"check", "fill", "submit", "update"}:
+        sys.exit("Expected check, fill, submit or update")
     app = os.environ["ASC_APP_ID"]
     if mode == "update":
         update(app)
@@ -200,6 +266,8 @@ def main():
         sys.exit("no editable version: " + ", ".join(f'{x["attributes"]["versionString"]}={x["attributes"].get("appStoreState")}' for x in versions))
     va = v["attributes"]
     print(f'version {va["versionString"]} state {va["appStoreState"]} release {va.get("releaseType")}')
+    if mode == "check" and va["appStoreState"] in {"REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}:
+        need(False, f'{va["appStoreState"]} — read the App Review message in App Store Connect')
     infos = call("GET", f"/v1/apps/{app}/appInfos")["data"]
     info = next((i for i in infos if i["attributes"].get("appStoreState") in EDITABLE or i["attributes"].get("state") in {"PREPARE_FOR_SUBMISSION", "READY_FOR_DISTRIBUTION"}), infos[0])
     if mode == "fill":
@@ -243,12 +311,11 @@ def main():
     print("builds VALID: " + ", ".join(b["attributes"]["version"] for b in builds))
     print("attached build: " + (attached["attributes"]["version"] if attached else "none"))
 
-    iaps = call("GET", f"/v1/apps/{app}/inAppPurchasesV2", params={"limit": 50})
-    iap_list = iaps.get("data", []) if isinstance(iaps, dict) else []
-    for i in iap_list:
-        print(f'iap {i["attributes"]["productId"]}: {i["attributes"]["state"]}')
+    ready = purchase_plan(app)
 
     if mode in ("check", "fill"):
+        if missing and mode == "check":
+            sys.exit("Check failed: " + ", ".join(missing))
         print("\nmissing: " + (", ".join(missing) if missing else "nothing the API can see (App Privacy is checked only on submit)"))
         return
 
@@ -261,11 +328,7 @@ def main():
         if isinstance(r, dict) and r.get("error"):
             sys.exit("could not attach build")
         print(f'attached build {newest["attributes"]["version"]}')
-    for i in iap_list:
-        if i["attributes"]["state"] == "READY_TO_SUBMIT":
-            r = call("POST", "/v1/inAppPurchaseSubmissions", json={"data": {"type": "inAppPurchaseSubmissions",
-                     "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": i["id"]}}}}})
-            print(f'iap {i["attributes"]["productId"]} queued: {"error" not in (r or {})}')
+    queue_purchases(ready)
     sub = call("POST", "/v1/reviewSubmissions", json={"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
                "relationships": {"app": {"data": {"type": "apps", "id": app}}}}})
     if sub.get("error"):
@@ -282,4 +345,5 @@ def main():
     print(f'submitted for review: version {va["versionString"]} build {newest["attributes"]["version"]}, state {done["data"]["attributes"].get("state")}')
 
 
-main()
+if __name__ == "__main__":
+    main()

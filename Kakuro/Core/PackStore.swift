@@ -5,11 +5,19 @@ final class PackStore {
     static let shared = PackStore()
 
     private let levels: [PuzzleRecord]
+    /// Only the positions whose puzzle changed in the second ladder.
+    private let legacyLevels: [Int: PuzzleRecord]
     private let days: [PuzzleRecord]
     private let dayIndex: [String: Int]
 
     init(bundle: Bundle = .main) {
         levels = PackStore.load(LevelPackFile.self, "levels", bundle)?.levels ?? []
+        let previous = PackStore.load(LevelPackFile.self, "levels-v1", bundle)?.levels ?? []
+        var originals: [Int: PuzzleRecord] = [:]
+        for record in previous {
+            if let n = record.n { originals[n] = record }
+        }
+        legacyLevels = originals
         days = PackStore.load(DailyPackFile.self, "daily", bundle)?.days ?? []
         var index: [String: Int] = [:]
         for (i, day) in days.enumerated() {
@@ -21,11 +29,15 @@ final class PackStore {
     var levelCount: Int { levels.count }
     var dayCount: Int { days.count }
 
-    /// Level numbers start at 1. Past the last level the ladder starts over, so
-    /// there is always a next puzzle.
-    func level(_ number: Int) -> Puzzle? {
+    /// Reuse layouts after 600, but keep a distinct save and star key for every
+    /// stop. A v1 attempt must finish on its original grid, even at the same size.
+    func level(_ number: Int, legacy: Bool = false) -> Puzzle? {
         guard !levels.isEmpty, number >= 1 else { return nil }
-        return levels[(number - 1) % levels.count].puzzle()
+        let index = (number - 1) % levels.count
+        let record = legacy ? (legacyLevels[index + 1] ?? levels[index]) : levels[index]
+        guard let tier = Tier(rawValue: record.tier) else { return nil }
+        return Puzzle(id: "L-\(number)", tier: tier, rows: record.r, cols: record.c,
+                      mask: record.mask, solution: record.sol)
     }
 
     func tier(ofLevel number: Int) -> Tier? {
@@ -56,7 +68,14 @@ final class PackStore {
                       mask: record.mask, solution: record.sol)
     }
 
-    static func dayString(_ date: Date = Date(), calendar: Calendar = .current) -> String {
+    /// All players on a daily leaderboard see the same puzzle, including at midnight.
+    static var challengeCalendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        return calendar
+    }
+
+    static func dayString(_ date: Date = Date(), calendar: Calendar = PackStore.challengeCalendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }

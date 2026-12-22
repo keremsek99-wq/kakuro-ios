@@ -1,5 +1,19 @@
 import Foundation
 
+/// A separate standard group keeps existing installs out of the 13–120 comparison.
+enum LadderCohort: String {
+    case standard, control, rotation
+
+    @MainActor static func assign() -> Self {
+        #if LADDER_EXPERIMENT
+        if !Ads.runningTests && !Ads.screenshotMode {
+            return Bool.random() ? .control : .rotation
+        }
+        #endif
+        return .standard
+    }
+}
+
 /// Everything the player has earned or left half done, kept in UserDefaults.
 @MainActor
 final class ProgressStore: ObservableObject {
@@ -8,6 +22,8 @@ final class ProgressStore: ObservableObject {
         var level = 1
         var hints = ProgressStore.startingHints
         var dailyDone: [String] = []
+        /// Best adjusted time for each daily board. Unlike tier records this includes hints.
+        var dailyTimes: [String: Int] = [:]
         var solvedCount = 0
         /// Best time in seconds per tier name.
         var bestSeconds: [String: Int] = [:]
@@ -17,6 +33,10 @@ final class ProgressStore: ObservableObject {
         var sound = true
         /// Half-done boards by puzzle id.
         var saved: [String: Board.Saved] = [:]
+        /// A player's previously opened levels keep their original layout on upgrade.
+        var legacyThrough = 0
+        /// One souvenir per challenge date, keyed by the day of the board, not the finish time.
+        var keepsakes: [String: Int] = [:]
         /// Purchases already turned into hints, so none is counted twice.
         var delivered: [String] = []
         var rewardedDay = ""
@@ -36,12 +56,27 @@ final class ProgressStore: ObservableObject {
             level = try box.decodeIfPresent(Int.self, forKey: .level) ?? 1
             hints = try box.decodeIfPresent(Int.self, forKey: .hints) ?? ProgressStore.startingHints
             dailyDone = try box.decodeIfPresent([String].self, forKey: .dailyDone) ?? []
+            dailyTimes = try box.decodeIfPresent([String: Int].self, forKey: .dailyTimes) ?? [:]
             solvedCount = try box.decodeIfPresent(Int.self, forKey: .solvedCount) ?? 0
             bestSeconds = try box.decodeIfPresent([String: Int].self, forKey: .bestSeconds) ?? [:]
             showMistakes = try box.decodeIfPresent(Bool.self, forKey: .showMistakes) ?? true
             autoAdvance = try box.decodeIfPresent(Bool.self, forKey: .autoAdvance) ?? true
             sound = try box.decodeIfPresent(Bool.self, forKey: .sound) ?? true
             saved = try box.decodeIfPresent([String: Board.Saved].self, forKey: .saved) ?? [:]
+            keepsakes = try box.decodeIfPresent([String: Int].self, forKey: .keepsakes) ?? [:]
+            if let previous = try box.decodeIfPresent(Int.self, forKey: .legacyThrough) {
+                legacyThrough = previous
+            } else {
+                // Before v2 an in-progress second lap used the first lap's ID.
+                if level > 600 {
+                    let wrapped = "L-\((level - 1) % 600 + 1)"
+                    let current = "L-\(level)"
+                    if saved[current] == nil, let attempt = saved.removeValue(forKey: wrapped) {
+                        saved[current] = attempt
+                    }
+                }
+                legacyThrough = max(0, saved["L-\(level)"] == nil ? level - 1 : level)
+            }
             delivered = try box.decodeIfPresent([String].self, forKey: .delivered) ?? []
             rewardedDay = try box.decodeIfPresent(String.self, forKey: .rewardedDay) ?? ""
             rewardedToday = try box.decodeIfPresent(Int.self, forKey: .rewardedToday) ?? 0
@@ -58,14 +93,24 @@ final class ProgressStore: ObservableObject {
     /// Rewarded ads for hints per day.
     nonisolated static let rewardedPerDay = 5
     private static let key = "progress.v1"
+    private static let cohortKey = "ladder.cohort.v1"
+    let cohort: LadderCohort
 
     @Published private(set) var state: State
     private let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, cohortForNewInstall: LadderCohort? = nil) {
         self.defaults = defaults
-        if let data = defaults.data(forKey: ProgressStore.key),
-           let decoded = try? JSONDecoder().decode(State.self, from: data) {
+        let data = defaults.data(forKey: ProgressStore.key)
+        if let raw = defaults.string(forKey: ProgressStore.cohortKey) {
+            cohort = LadderCohort(rawValue: raw) ?? .standard
+        } else {
+            // Pin the draw before the first move, even if the user leaves without saving.
+            let choice: LadderCohort = data == nil ? (cohortForNewInstall ?? LadderCohort.assign()) : .standard
+            defaults.set(choice.rawValue, forKey: ProgressStore.cohortKey)
+            cohort = choice
+        }
+        if let data, let decoded = try? JSONDecoder().decode(State.self, from: data) {
             state = decoded
         } else {
             state = State()
@@ -80,10 +125,15 @@ final class ProgressStore: ObservableObject {
 
     // MARK: - Boards
 
+    func levelPuzzle(_ number: Int) -> Puzzle? {
+        let control = cohort == .control && (13...120).contains(number)
+        return PackStore.shared.level(number, legacy: control || number <= state.legacyThrough)
+    }
+
     func saved(for id: String) -> Board.Saved? { state.saved[id] }
 
     func save(_ board: Board, seconds: Int) {
-        if board.isEmpty {
+        if board.isEmpty && board.slips == 0 {
             state.saved[board.puzzle.id] = nil
         } else {
             state.saved[board.puzzle.id] = board.saved(seconds: seconds)
@@ -93,7 +143,8 @@ final class ProgressStore: ObservableObject {
 
     /// Records a finished ladder level. Returns true when the time is a new best for its tier.
     @discardableResult
-    func completeLevel(_ number: Int, puzzle: Puzzle, seconds: Int) -> Bool {
+    func completeLevel(_ number: Int, puzzle: Puzzle, seconds: Int, stars: Int? = nil) -> Bool {
+        if let stars { updateStars(stars, for: puzzle.id) }
         state.saved[puzzle.id] = nil
         if number >= state.level { state.level = number + 1 }
         let best = recordSolve(tier: puzzle.tier, seconds: seconds)
@@ -102,7 +153,14 @@ final class ProgressStore: ObservableObject {
     }
 
     @discardableResult
-    func completeDaily(_ day: String, puzzle: Puzzle, seconds: Int) -> Bool {
+    func completeDaily(_ day: String, puzzle: Puzzle, seconds: Int, keepsake: Int? = nil,
+                       hints: Int = 0, stars: Int? = nil) -> Bool {
+        if let stars { updateStars(stars, for: puzzle.id) }
+        let adjusted = GameCenter.dailyScore(seconds: seconds, hints: hints)
+        if adjusted < (state.dailyTimes[day] ?? Int.max) { state.dailyTimes[day] = adjusted }
+        if let keepsake, state.keepsakes[day] == nil {
+            state.keepsakes[day] = keepsake
+        }
         state.saved[puzzle.id] = nil
         if !state.dailyDone.contains(day) {
             state.dailyDone.append(day)
@@ -136,13 +194,18 @@ final class ProgressStore: ObservableObject {
 
     /// Keeps the best result for a puzzle.
     func recordStars(_ stars: Int, for id: String) {
-        guard stars > (state.stars[id] ?? 0) else { return }
+        if updateStars(stars, for: id) { persist() }
+    }
+
+    @discardableResult
+    private func updateStars(_ stars: Int, for id: String) -> Bool {
+        guard stars > (state.stars[id] ?? 0) else { return false }
         state.stars[id] = min(3, stars)
-        persist()
+        return true
     }
 
     /// Days in a row ending today (or yesterday, when today's is still open).
-    func dailyStreak(today: Date = Date(), calendar: Calendar = .current) -> Int {
+    func dailyStreak(today: Date = Date(), calendar: Calendar = PackStore.challengeCalendar) -> Int {
         var count = 0
         var date = today
         if !isDailyDone(PackStore.dayString(date, calendar: calendar)) {
@@ -171,6 +234,7 @@ final class ProgressStore: ObservableObject {
     }
 
     func addRewardedHints(today: String = PackStore.dayString()) {
+        guard canWatchForHints(today: today) else { return }
         if state.rewardedDay != today {
             state.rewardedDay = today
             state.rewardedToday = 0
@@ -237,7 +301,12 @@ final class ProgressStore: ObservableObject {
         var date = Date()
         for _ in 0..<4 {
             date = Calendar.current.date(byAdding: .day, value: -1, to: date) ?? date
-            state.dailyDone.append(PackStore.dayString(date))
+            let day = PackStore.dayString(date)
+            state.dailyDone.append(day)
+            if let puzzle = PackStore.shared.daily(day),
+               let order = RegularOrder.make(day: day, puzzle: puzzle, served: state.solvedCount) {
+                state.keepsakes[day] = order.guest.id
+            }
         }
     }
     #endif

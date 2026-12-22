@@ -26,3 +26,9 @@ jobs:
           python-version: "3.12"
       - name: Validate bundled puzzle packs
         run: python pipeline/check_packs.py
+      - name: Exercise the release guard offline
+        run: python -m unittest -v pipeline.test_release
+      - name: Check that localization catalogs are current
+        run: |
+          python pipeline/strings.py
+          git diff --exit-code -- Kakuro/Localizable.xcstrings Kakuro/InfoPlist.xcstrings
