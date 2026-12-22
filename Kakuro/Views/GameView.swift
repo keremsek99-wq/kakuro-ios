@@ -124,8 +124,21 @@ struct GameView: View {
                     .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                             removal: .move(edge: .leading).combined(with: .opacity)))
                     Spacer(minLength: 0)
-                    actions
-                    keypad
+                    // The choice takes the keypad's place, so the board and the plate stay in view.
+                    VStack(spacing: 10) {
+                        actions
+                        keypad
+                    }
+                    .opacity(choosingHint ? 0 : 1)
+                    .allowsHitTesting(!choosingHint)
+                    .accessibilityHidden(choosingHint)
+                    .overlay(alignment: .bottom) {
+                        if choosingHint, let hint = pendingHint {
+                            hintChoice(hint)
+                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                        }
+                    }
+                    .animation(.spring(response: 0.32, dampingFraction: 0.86), value: choosingHint)
                 }
                 .padding(.horizontal, board.puzzle.cols >= 8 ? 10 : 18)
                 .padding(.top, 8)
@@ -144,15 +157,9 @@ struct GameView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase != .active, !solved { progress.save(board, seconds: seconds) }
         }
-        .confirmationDialog("Hint", isPresented: $showPreview, titleVisibility: .visible, presenting: pendingHint) { hint in
-            if isDaily {
-                Button("Place digit · −1 hint · +30s") { useHint(hint) }
-            } else {
-                Button("Place digit · −1 hint") { useHint(hint) }
-            }
-            Button("I’ll try it", role: .cancel) {}
-        } message: { hint in
-            Text(previewText(hint))
+        .onChange(of: selected) { _, cell in
+            // Picking another plate means the player is going their own way.
+            if showPreview, cell != pendingHint?.cell { showPreview = false }
         }
         .sheet(isPresented: $showHints, onDismiss: {
             Track.hintShopClosed(replenished: progress.state.hints > 0, daily: isDaily)
@@ -757,6 +764,37 @@ struct GameView: View {
         }
     }
 
+    private var choosingHint: Bool { showPreview && pendingHint != nil && !solved }
+
+    /// Otto's bubble already explains the move; here the player decides whether to pay for it.
+    private func hintChoice(_ hint: Hint) -> some View {
+        VStack(spacing: 12) {
+            Button {
+                showPreview = false
+                useHint(hint)
+            } label: {
+                Text(isDaily ? "Place digit · −1 hint · +30s" : "Place digit · −1 hint")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            Button {
+                showPreview = false
+                Feedback.selected()
+            } label: {
+                Text("I’ll try it")
+                    .font(Theme.body(17, weight: .bold))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 48)
+            }
+            .buttonStyle(ChunkyButtonStyle(fill: .white, radius: 18, depth: 4))
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.cream))
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.creamEdge).offset(y: 5))
+        .padding(.bottom, 5)
+    }
+
     private func previewText(_ hint: Hint) -> String {
         let text = Coach.preview(hint, on: board)
         guard let order = dailyOrder, order.run.cells.contains(hint.cell),
@@ -773,8 +811,9 @@ struct GameView: View {
         }
         pendingHint = hint
         selected = hint.cell
-        hintMessage = Coach.preview(hint, on: board)
+        hintMessage = previewText(hint)
         showPreview = true
+        AccessibilityNotification.Announcement(previewText(hint)).post()
     }
 
     private func useHint(_ hint: Hint) {
