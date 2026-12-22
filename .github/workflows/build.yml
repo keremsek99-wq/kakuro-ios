@@ -138,6 +138,7 @@ jobs:
             UDID_MAIN=$UDID; UDID=$SE
             xcrun simctl boot "$UDID" || true
             xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3 || true
             xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Kakuro.app
             shot 17-small-home 8 -seedState sample -screen home
             shot 18-small-level 12 -seedState sample -screen level -level 125 -demoSelect YES
