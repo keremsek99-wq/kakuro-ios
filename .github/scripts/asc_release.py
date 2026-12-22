@@ -176,10 +176,16 @@ def fill(app, v, info):
     show("content rights", call("PATCH", f"/v1/apps/{app}", json={"data": {"type": "apps", "id": app, "attributes": {"contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"}}}))
     contact = {k: os.environ.get(e, "").strip() for k, e in (("contactFirstName", "REVIEW_FIRST"), ("contactLastName", "REVIEW_LAST"),
                                                               ("contactPhone", "REVIEW_PHONE"), ("contactEmail", "REVIEW_EMAIL"))}
-    if not all(contact.values()):
-        contact = reuse_contact(app) or contact
-    attrs = {"notes": NOTES, "demoAccountRequired": False, **{k: x for k, x in contact.items() if x}}
     review = call("GET", f'/v1/appStoreVersions/{v["id"]}/appStoreReviewDetail', ok404=True)
+    current = ((review or {}).get("data") or {}).get("attributes") or {}
+    if not all(contact.values()):
+        # A contact already set on this version was chosen on purpose. Never replace it.
+        if all(current.get(k) for k in contact):
+            contact = {k: current[k] for k in contact}
+            print("review contact kept")
+        else:
+            contact = reuse_contact(app) or contact
+    attrs = {"notes": NOTES, "demoAccountRequired": False, **{k: x for k, x in contact.items() if x}}
     if review and review.get("data"):
         r = call("PATCH", f'/v1/appStoreReviewDetails/{review["data"]["id"]}', json={"data": {"type": "appStoreReviewDetails", "id": review["data"]["id"], "attributes": attrs}})
     else:
