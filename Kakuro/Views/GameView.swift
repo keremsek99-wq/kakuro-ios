@@ -50,14 +50,25 @@ struct GameView: View {
     /// A guest who got a usual seat with this lunch.
     @State private var newRegular: Regular?
 
-    private let demoSolved: Bool
+    @State private var demoSolved: Bool
+    @State private var attemptID = UUID()
+    @State private var previousStars = 0
+    @State private var showWorkshop = false
+
+    private var result: ServiceResult {
+        ServiceResult(hints: hintsUsed, slips: slips, previousStars: previousStars)
+    }
+    private var missedOrder: Bool { dailyOrder != nil && !orderWon }
+    private var canRetry: Bool {
+        result.retryAllowed(mode: mode, today: PackStore.dayString(), orderMissed: missedOrder)
+    }
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     init(session: GameSession) {
         _mode = State(initialValue: session.mode)
         _board = State(initialValue: Board(puzzle: session.puzzle, saved: session.saved))
         _seconds = State(initialValue: session.saved?.seconds ?? 0)
-        demoSolved = session.demoSolved
+        _demoSolved = State(initialValue: session.demoSolved)
     }
 
     /// Only the ad preload policy uses the current ladder position for a daily.
@@ -84,7 +95,15 @@ struct GameView: View {
                     topBar
                     ottoRow
                     if let dailyOrder {
-                        orderRibbon(dailyOrder)
+                        OrderRibbon(order: dailyOrder, board: board) { cell, message in
+                            if let cell {
+                                selected = cell
+                                notesMode = false
+                                bounce([cell])
+                            }
+                            hintMessage = message
+                            AccessibilityNotification.Announcement(message).post()
+                        }
                     }
                     BoardView(board: board, selected: selected, showMistakes: progress.state.showMistakes,
                               onTap: { cell in
@@ -140,35 +159,13 @@ struct GameView: View {
         }) {
             HintShopView().environmentObject(progress).environmentObject(store)
         }
+        .sheet(isPresented: $showWorkshop) {
+            CounterWorkshop().environmentObject(progress)
+        }
         .sheet(isPresented: $showNoAds) { NoAdsView().environmentObject(store) }
     }
 
     // MARK: - Pieces
-
-    private func orderRibbon(_ order: RegularOrder) -> some View {
-        let missed = !board.hinted.isDisjoint(with: order.run.cells)
-        let done = board.isSatisfied(order.run) && !missed
-        return Button {
-            selected = order.run.cells.first { board.values[$0] == 0 } ?? order.run.cells.first
-            hintMessage = missed ? String(localized: "Try again without hints on the starred plates.") : order.instruction
-            bounce(Set(order.run.cells))
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: missed ? "arrow.clockwise" : (done ? "checkmark.circle.fill" : "star.fill"))
-                    .foregroundStyle(done ? Theme.tealEdge : Theme.brownEdge)
-                Text(order.label).font(Theme.body(14, weight: .bold))
-                Spacer(minLength: 3)
-                Image(systemName: "scope")
-            }
-            .foregroundStyle(Theme.dark)
-            .padding(.horizontal, 12)
-            .frame(height: 32)
-            .background(Capsule().fill(Theme.cream))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(Text(order.instruction))
-    }
 
     private var topBar: some View {
         HStack {
@@ -203,10 +200,32 @@ struct GameView: View {
     }
 
     /// Otto and what he has to say: a hint, or what the guests of the selected plate still want.
+    private var ottoPortrait: some View {
+        OttoView(mood: cheering ? .cheer : (selected == nil && hintMessage == nil ? .smile : .think))
+            .frame(width: 62)
+    }
+
     private var ottoRow: some View {
         HStack(alignment: .bottom, spacing: 6) {
-            OttoView(mood: cheering ? .cheer : (selected == nil && hintMessage == nil ? .smile : .think))
-                .frame(width: 62)
+            if isDaily {
+                ottoPortrait
+            } else {
+                Button(action: askOtto) {
+                    ottoPortrait
+                        .overlay(alignment: .topTrailing) {
+                            Image(systemName: "questionmark.circle.fill")
+                                .font(.system(size: 21, weight: .bold))
+                                .symbolRenderingMode(.palette)
+                                .foregroundStyle(.white, Theme.tealEdge)
+                                .background(Circle().fill(Color.white).padding(-1))
+                                .offset(x: 3, y: -2)
+                        }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Ask Otto"))
+                .accessibilityHint(Text("Find a next step without spending a hint."))
+            }
             VStack(alignment: .leading, spacing: 3) {
                 if let hintMessage {
                     Text(hintMessage)
@@ -395,18 +414,7 @@ struct GameView: View {
                     .font(Theme.title(32))
                     .foregroundStyle(Theme.dark)
                     .multilineTextAlignment(.center)
-                HStack(spacing: 6) {
-                    ForEach(1...3, id: \.self) { index in
-                        let lit = index <= min(starsShown, earnedStars)
-                        Image(systemName: "star.fill")
-                            .font(.system(size: index == 2 ? 46 : 38))
-                            .foregroundStyle(lit ? Theme.yellow : Theme.dim)
-                            .scaleEffect(lit ? 1 : 0.8)
-                            .animation(.spring(response: 0.3, dampingFraction: 0.45), value: lit)
-                    }
-                }
-                .accessibilityElement()
-                .accessibilityLabel(Text("\(earnedStars) of 3 stars"))
+                ServiceRewards(result: result, starsShown: starsShown)
                 if dailyReward {
                     Label(String(localized: "+\(ProgressStore.dailyRewardHints) hint for today's special"), systemImage: "lightbulb.fill")
                         .font(Theme.body(15, weight: .bold))
@@ -422,18 +430,13 @@ struct GameView: View {
                 }
                 if case .daily(let day) = mode {
                     dailyResult(day: day)
-                } else if stageUp {
-                    Label("Counter upgraded!", systemImage: "storefront.fill")
-                        .font(Theme.body(16, weight: .heavy))
-                        .foregroundStyle(Theme.tealEdge)
                 }
                 if let newRegular {
                     NewRegularBanner(regular: newRegular)
-                } else if earnedStars < 3 && !isDaily {
-                    Text(hintsUsed > 0 ? String(localized: "No hints next time earns another star.") : String(localized: "No wrong digits next time earns another star."))
-                        .font(Theme.body(15, weight: .semibold))
-                        .foregroundStyle(Theme.soft)
-                        .multilineTextAlignment(.center)
+                }
+                if !isDaily || stageUp {
+                    CounterReward(stars: progress.totalStars, stageUp: stageUp,
+                                  added: result.added) { showWorkshop = true }
                 }
                 if case .level(let number) = mode {
                     Button(String(localized: "Next lunch · \(number + 1)")) { next(after: number) }
@@ -441,8 +444,25 @@ struct GameView: View {
                         .disabled(openingNext)
                 }
                 if case .daily(let day) = mode, day == PackStore.dayString() {
-                    Button(String(localized: "Today's leaderboard")) { GameCenter.shared.showDailyBoard() }
-                        .buttonStyle(PrimaryButtonStyle())
+                    if missedOrder {
+                        Button("Retry order", action: retry)
+                            .buttonStyle(PrimaryButtonStyle())
+                        Button("Today's leaderboard") { GameCenter.shared.showDailyBoard() }
+                            .font(Theme.body(16, weight: .bold))
+                            .foregroundStyle(Theme.tealEdge)
+                    } else {
+                        Button("Today's leaderboard") { GameCenter.shared.showDailyBoard() }
+                            .buttonStyle(PrimaryButtonStyle())
+                    }
+                }
+                if canRetry && !missedOrder {
+                    Button(action: retry) {
+                        Label("Try for three stars", systemImage: "arrow.clockwise")
+                            .font(Theme.body(16, weight: .bold))
+                            .foregroundStyle(Theme.tealEdge)
+                            .frame(minHeight: 40)
+                    }
+                    .disabled(openingNext)
                 }
                 if reminderSet {
                     Label(String(localized: "Otto will nudge you tomorrow evening if the special is still waiting."),
@@ -487,6 +507,9 @@ struct GameView: View {
                 let score = GameCenter.dailyScore(seconds: seconds, hints: hintsUsed)
                 Text(String(localized: "Ranked time \(timeText(score)) · +\(hintsUsed * GameCenter.hintPenalty)s"))
                     .font(Theme.body(15, weight: .bold).monospacedDigit())
+                if let best = progress.state.dailyTimes[day], best < score {
+                    Text(String(localized: "Your best today · \(timeText(best))"))
+                }
             } else {
                 Text("A new daily has started. This time won’t be ranked.")
             }
@@ -496,8 +519,10 @@ struct GameView: View {
                     Label(String(localized: "\(order.guest.name) · Keepsake earned"), systemImage: "star.circle.fill")
                     if count == Restaurant.weekGoal {
                         Text(String(localized: "Weekly badge · \(Restaurant.weekGuest(day: day).name)"))
+                    } else if count < Restaurant.weekGoal {
+                        Text(String(localized: "Weekly orders · \(count)/\(Restaurant.weekGoal)"))
                     }
-                } else {
+                } else if day == PackStore.dayString() {
                     Text("Try again without hints on the starred plates.")
                 }
             }
@@ -529,23 +554,25 @@ struct GameView: View {
         Ads.shared.gameOnScreen = true
         guard !appeared else { return }
         appeared = true
-        if case .daily(let day) = mode, progress.state.keepsakes[day] == nil,
-           let order = RegularOrder.make(day: day, puzzle: board.puzzle, served: progress.state.solvedCount) {
-            dailyOrder = order
-            selected = order.run.cells.first { board.values[$0] == 0 }
-            hintMessage = order.instruction
-        }
         beginAttempt()
         #if DEBUG
         // Replay real opening moves only in ephemeral simulator screenshot sessions.
         if Ads.screenshotMode, UserDefaults.standard.bool(forKey: "demoLesson"),
            case .level(let number) = mode, [1, 5].contains(number), board.isEmpty {
-            for _ in 0..<(number == 1 ? 2 : 4) {
+            let moves = UserDefaults.standard.bool(forKey: "demoFollowup") ? 4 : 2
+            for _ in 0..<(number == 1 ? moves : 4) {
                 guard let step = Coach.lesson(level: number, board: board) else { break }
                 board.place(board.puzzle.solution[step.cell], at: step.cell)
             }
             coach()
             if number == 5 { previewHint() }
+        }
+        if Ads.screenshotMode, UserDefaults.standard.bool(forKey: "demoFinish") {
+            seconds = 124
+            for cell in board.puzzle.whiteCells where board.values[cell] == 0 {
+                board.place(board.puzzle.solution[cell], at: cell)
+            }
+            if board.isSolved { finish() }
         }
         // CI screenshots: -demoSelect YES serves two guests and selects the next plate.
         if UserDefaults.standard.bool(forKey: "demoSelect"), board.isEmpty {
@@ -554,6 +581,11 @@ struct GameView: View {
                 for cell in run.cells { board.place(puzzle.solution[cell], at: cell) }
             }
             selected = (0..<puzzle.cellCount).first { puzzle.white[$0] && board.values[$0] == 0 }
+        }
+        if Ads.screenshotMode, UserDefaults.standard.bool(forKey: "demoOrder"), let dailyOrder {
+            for cell in dailyOrder.run.cells.dropLast() { board.place(board.puzzle.solution[cell], at: cell) }
+            selected = dailyOrder.run.cells.last
+            hintMessage = nil
         }
         if demoSolved, !solved {
             seconds = 187
@@ -569,6 +601,14 @@ struct GameView: View {
     }
 
     private func beginAttempt() {
+        previousStars = progress.stars(for: board.puzzle.id)
+        if case .daily(let day) = mode, progress.state.keepsakes[day] == nil,
+           let order = RegularOrder.make(day: day, puzzle: board.puzzle, served: progress.state.solvedCount),
+           let status = OrderProgress(order: order, board: board) {
+            dailyOrder = order
+            selected = status.focus
+            hintMessage = board.isEmpty ? order.instruction : status.message
+        }
         coach()
         Ads.shared.levelOpened(levelNumber, noAds: store.noAds)
         switch mode {
@@ -613,12 +653,18 @@ struct GameView: View {
         if let next = board.nextAfterEntry(at: cell, showMistakes: progress.state.showMistakes) {
             selected = next
         }
-        if !board.isWrong(cell) { coach() }
+        if progress.state.showMistakes && !board.isWrong(cell) { coach() }
     }
 
     private func coach() {
         guard case .level(let number) = mode else { return }
+        if !board.isEmpty && (!progress.state.showMistakes || !progress.state.autoAdvance) { return }
         if let step = Coach.lesson(level: number, board: board) {
+            selected = step.cell
+            hintMessage = step.message
+        } else if (1...4).contains(number), progress.state.autoAdvance, progress.state.showMistakes,
+                  number == 1 || (selected.map({ board.values[$0] != 0 }) ?? true),
+                  let step = Coach.guide(on: board) {
             selected = step.cell
             hintMessage = step.message
         } else if board.isEmpty, board.puzzle.tier != .intro,
@@ -626,6 +672,30 @@ struct GameView: View {
             let puzzle = board.puzzle
             hintMessage = String(localized: "New on the menu: \(puzzle.rows - 1) by \(puzzle.cols - 1) lunches. Same rules, more guests.")
         }
+    }
+
+    /// Free questions only use visible arithmetic. Ranked boards keep their separate hint rules.
+    private func askOtto() {
+        guard !solved, case .level = mode else { return }
+        let prompt: String
+        if let step = Coach.guide(on: board, preferred: selected) {
+            selected = step.cell
+            prompt = step.message
+            notesMode = false
+            bounce([step.cell])
+        } else if progress.state.showMistakes,
+                  let wrong = board.puzzle.whiteCells.first(where: { board.isWrong($0) }) {
+            selected = wrong
+            notesMode = false
+            prompt = Coach.conflict(at: wrong, on: board) ??
+                String(localized: "Check the highlighted digit against both totals.")
+            bounce([wrong])
+        } else {
+            prompt = String(localized: "Compare the two totals. Hold a plate to pencil in its options.")
+        }
+        hintMessage = prompt
+        Feedback.selected()
+        AccessibilityNotification.Announcement(prompt).post()
     }
 
     private func autoNotes(_ cell: Int) {
@@ -640,10 +710,10 @@ struct GameView: View {
 
     private func revealStars() {
         Task { @MainActor in
-            let original = board.puzzle.id
+            let original = attemptID
             for index in 1...earnedStars {
                 try? await Task.sleep(nanoseconds: index == 1 ? 450_000_000 : 280_000_000)
-                guard solved, board.puzzle.id == original else { return }
+                guard solved, attemptID == original else { return }
                 starsShown = index
                 Feedback.placed()
             }
@@ -743,19 +813,19 @@ struct GameView: View {
         let previousStage = Restaurant.stage(stars: progress.totalStars)
         switch mode {
         case .level(let number):
-            newBest = progress.completeLevel(number, puzzle: puzzle, seconds: seconds)
+            newBest = progress.completeLevel(number, puzzle: puzzle, seconds: seconds, stars: earnedStars)
         case .daily(let day):
             dailyReward = !progress.isDailyDone(day)
             orderWon = dailyOrder?.met(on: board) == true && progress.state.keepsakes[day] == nil
-            newBest = progress.completeDaily(day, puzzle: puzzle, seconds: seconds,
-                                             keepsake: orderWon ? dailyOrder?.guest.id : nil)
+            progress.completeDaily(day, puzzle: puzzle, seconds: seconds,
+                                   keepsake: orderWon ? dailyOrder?.guest.id : nil,
+                                   hints: hintsUsed, stars: earnedStars)
             offerReminder = !progress.state.reminders && !progress.state.reminderOffered
             progress.markReminderOffered()
             progress.refreshReminders()
         }
         Track.completed(mode, tier: puzzle.tier.rawValue, seconds: seconds, hints: hintsUsed,
                         slips: slips, replay: isReplay, progress: progress)
-        progress.recordStars(earnedStars, for: puzzle.id)
         stageUp = Restaurant.stage(stars: progress.totalStars) > previousStage
         newRegular = Regulars.newcomers(before: servedBefore, after: progress.state.solvedCount).last
         if let newRegular { Track.regularJoined(newRegular.id, served: progress.state.solvedCount) }
@@ -776,36 +846,52 @@ struct GameView: View {
         revealStars()
     }
 
+    private func retry() {
+        guard solved, canRetry, !openingNext else { return }
+        load(mode, puzzle: board.puzzle, saved: nil)
+    }
+
     private func next(after number: Int) {
-        guard !openingNext else { return }
+        guard solved, !openingNext else { return }
         openingNext = true
         Ads.shared.interstitialThen(level: number, noAds: store.noAds) {
             guard let puzzle = progress.levelPuzzle(number + 1) else {
                 dismiss()
                 return
             }
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) {
-                mode = .level(number + 1)
-                board = Board(puzzle: puzzle, saved: progress.saved(for: puzzle.id))
-                seconds = progress.saved(for: puzzle.id)?.seconds ?? 0
-                selected = nil
-                notesMode = false
-                hintMessage = nil
-                openingNext = false
-                stageUp = false
-                pulse = nil
-                cheering = false
-                newBest = false
-                offerNoAds = false
-                dailyReward = false
-                offerReminder = false
-                reminderSet = false
-                newRegular = nil
-                starsShown = 0
-                solved = false
-            }
-            beginAttempt()
+            load(.level(number + 1), puzzle: puzzle, saved: progress.saved(for: puzzle.id))
         }
+    }
+
+    /// A completed attempt has already been recorded. Never reset the player's inventory
+    /// or the day's best when retrying a star or a missed order.
+    private func load(_ target: GameMode, puzzle: Puzzle, saved: Board.Saved?) {
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) {
+            attemptID = UUID()
+            mode = target
+            board = Board(puzzle: puzzle, saved: saved)
+            seconds = saved?.seconds ?? 0
+            selected = nil
+            notesMode = false
+            hintMessage = nil
+            pendingHint = nil
+            demoSolved = false
+            openingNext = false
+            stageUp = false
+            pulse = nil
+            cheering = false
+            newBest = false
+            offerNoAds = false
+            dailyOrder = nil
+            orderWon = false
+            dailyReward = false
+            offerReminder = false
+            reminderSet = false
+            newRegular = nil
+            starsShown = 0
+            solved = false
+        }
+        beginAttempt()
     }
 }
 

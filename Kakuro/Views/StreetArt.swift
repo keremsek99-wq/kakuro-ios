@@ -3,13 +3,9 @@ import SwiftUI
 /// The same street path in four districts. The counter keeps its fittings across moves.
 struct StreetArt: View {
     let block: Int
-    let stars: Int
     let road: [CGPoint]
-    let visitor: Regular?
 
     private var district: Int { block % 4 }
-    private var stage: Int { Restaurant.stage(stars: stars) }
-    private var accent: Color { [Theme.coral, Theme.teal, Theme.brown, Theme.coralEdge][district] }
 
     static func sky(block: Int) -> Color {
         let colors: [UInt32] = [0xBDE7F5, 0xFFE4AD, 0xC6ECE4, 0xD8D1FA]
@@ -17,18 +13,8 @@ struct StreetArt: View {
     }
 
     var body: some View {
-        GeometryReader { metrics in
-            let w = metrics.size.width
-            let h = metrics.size.height
-            let width = min(w * 0.37, h * 0.41)
-            ZStack(alignment: .topLeading) {
-                Canvas { context, size in
-                    landscape(in: &context, size: size)
-                }
-                stall
-                    .frame(width: width, height: width * 0.78)
-                    .position(x: w * 0.252, y: h * 0.625)
-            }
+        Canvas { context, size in
+            landscape(in: &context, size: size)
         }
         .accessibilityHidden(true)
         .allowsHitTesting(false)
@@ -67,6 +53,7 @@ struct StreetArt: View {
             context.draw(symbol, in: CGRect(x: CGFloat(x) * w - side / 2, y: CGFloat(y) * h - side / 2,
                                             width: side, height: side))
         }
+        guard !road.isEmpty else { return }
         var line = Path()
         line.addLines(road)
         context.stroke(line, with: .color(Theme.roadEdge), style: StrokeStyle(lineWidth: 42, lineCap: .round, lineJoin: .round))
@@ -74,7 +61,15 @@ struct StreetArt: View {
         context.stroke(line, with: .color(.white), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round, dash: [2, 14]))
     }
 
-    private var stall: some View {
+}
+
+/// Shared by the live map and the workshop. The preview never alters progress.
+struct CounterIllustration: View {
+    let stage: Int
+    let accent: Color
+    let visitor: Regular?
+
+    var body: some View {
         Canvas { context, size in
             let k = size.width / 120
             context.scaleBy(x: k, y: k)
@@ -94,6 +89,11 @@ struct StreetArt: View {
             box(11, 21, 98, 64, Theme.brownEdge, 6)
             box(11, 19, 98, 63, Theme.cream, 6)
             box(18, 30, 84, 33, stage >= 6 ? Theme.brown : Theme.dark, 4)
+            if stage >= 6 {
+                for x: CGFloat in [27, 38, 49, 60, 71, 82, 93] {
+                    box(x, 34, 1, 27, Theme.brownEdge, 0)
+                }
+            }
             if stage >= 1 {
                 for x: CGFloat in [24, 96] {
                     box(x - 1, 33, 2, 10, Theme.brown)
@@ -101,7 +101,10 @@ struct StreetArt: View {
                 }
             }
             if stage >= 5 {
-                for x: CGFloat in [36, 48, 60, 72, 84] { dot(x, 39, 2, Theme.cream) }
+                for x: CGFloat in [36, 48, 60, 72, 84] {
+                    dot(x, 39, 3.5, Theme.yellow.opacity(0.26))
+                    dot(x, 39, 2, Theme.cream)
+                }
             }
             if let visitor {
                 let point = CGPoint(x: 60, y: 56)
@@ -133,7 +136,10 @@ struct StreetArt: View {
                 context.draw(Text("OTTO").font(Theme.title(11)).foregroundColor(Theme.dark), at: CGPoint(x: 60, y: 7))
             }
             if stage >= 9 {
-                for x: CGFloat in [37, 83] { dot(x, 7, 4, Theme.coral) }
+                for x: CGFloat in [37, 83] {
+                    dot(x, 7, 6, Theme.coral)
+                    dot(x, 7, 3, Theme.cream)
+                }
             }
             for i in 0..<min(3, stage) { dot(48 + CGFloat(i) * 12, 74, 3.5, Theme.yellowEdge) }
         }

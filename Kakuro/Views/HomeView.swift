@@ -26,6 +26,7 @@ struct HomeView: View {
     @State private var showNoAds = false
     @State private var showSettings = false
     @State private var showRegulars = false
+    @State private var showWorkshop = false
     @State private var showArchive = false
     @State private var archiveSelection: Int?
     @State private var openedDebug = false
@@ -66,6 +67,9 @@ struct HomeView: View {
         .sheet(isPresented: $showRegulars) {
             RegularsView().environmentObject(progress)
         }
+        .sheet(isPresented: $showWorkshop) {
+            CounterWorkshop().environmentObject(progress)
+        }
         .sheet(isPresented: $showArchive, onDismiss: playArchiveSelection) {
             LunchArchive { number in
                 archiveSelection = number
@@ -87,8 +91,11 @@ struct HomeView: View {
             let points = HomeView.stops.map { CGPoint(x: $0.x * size.width, y: $0.y * size.height) }
             let current = progress.state.level
             ZStack(alignment: .topLeading) {
-                StreetArt(block: block, stars: progress.totalStars, road: points,
-                          visitor: Regulars.joined(served: progress.state.solvedCount).last)
+                StreetArt(block: block, road: points)
+                CounterPin(block: block, stars: progress.totalStars,
+                           visitor: Regulars.joined(served: progress.state.solvedCount).last,
+                           mapSize: size) { showWorkshop = true }
+                    .position(x: size.width * 0.22, y: size.height * 0.60)
                 ForEach(Array(points.enumerated()), id: \.offset) { index, point in
                     // Two lunches already served, the current one, then what comes next.
                     let number = current - 2 + index
@@ -368,6 +375,7 @@ struct HomeView: View {
         case "settings": showSettings = true
         case "regulars": showRegulars = true
         case "archive": showArchive = true
+        case "workshop": showWorkshop = true
         default: break
         }
     }

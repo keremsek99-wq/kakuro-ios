@@ -22,6 +22,8 @@ final class ProgressStore: ObservableObject {
         var level = 1
         var hints = ProgressStore.startingHints
         var dailyDone: [String] = []
+        /// Best adjusted time for each daily board. Unlike tier records this includes hints.
+        var dailyTimes: [String: Int] = [:]
         var solvedCount = 0
         /// Best time in seconds per tier name.
         var bestSeconds: [String: Int] = [:]
@@ -54,6 +56,7 @@ final class ProgressStore: ObservableObject {
             level = try box.decodeIfPresent(Int.self, forKey: .level) ?? 1
             hints = try box.decodeIfPresent(Int.self, forKey: .hints) ?? ProgressStore.startingHints
             dailyDone = try box.decodeIfPresent([String].self, forKey: .dailyDone) ?? []
+            dailyTimes = try box.decodeIfPresent([String: Int].self, forKey: .dailyTimes) ?? [:]
             solvedCount = try box.decodeIfPresent(Int.self, forKey: .solvedCount) ?? 0
             bestSeconds = try box.decodeIfPresent([String: Int].self, forKey: .bestSeconds) ?? [:]
             showMistakes = try box.decodeIfPresent(Bool.self, forKey: .showMistakes) ?? true
@@ -140,7 +143,8 @@ final class ProgressStore: ObservableObject {
 
     /// Records a finished ladder level. Returns true when the time is a new best for its tier.
     @discardableResult
-    func completeLevel(_ number: Int, puzzle: Puzzle, seconds: Int) -> Bool {
+    func completeLevel(_ number: Int, puzzle: Puzzle, seconds: Int, stars: Int? = nil) -> Bool {
+        if let stars { updateStars(stars, for: puzzle.id) }
         state.saved[puzzle.id] = nil
         if number >= state.level { state.level = number + 1 }
         let best = recordSolve(tier: puzzle.tier, seconds: seconds)
@@ -149,7 +153,11 @@ final class ProgressStore: ObservableObject {
     }
 
     @discardableResult
-    func completeDaily(_ day: String, puzzle: Puzzle, seconds: Int, keepsake: Int? = nil) -> Bool {
+    func completeDaily(_ day: String, puzzle: Puzzle, seconds: Int, keepsake: Int? = nil,
+                       hints: Int = 0, stars: Int? = nil) -> Bool {
+        if let stars { updateStars(stars, for: puzzle.id) }
+        let adjusted = GameCenter.dailyScore(seconds: seconds, hints: hints)
+        if adjusted < (state.dailyTimes[day] ?? Int.max) { state.dailyTimes[day] = adjusted }
         if let keepsake, state.keepsakes[day] == nil {
             state.keepsakes[day] = keepsake
         }
@@ -186,9 +194,14 @@ final class ProgressStore: ObservableObject {
 
     /// Keeps the best result for a puzzle.
     func recordStars(_ stars: Int, for id: String) {
-        guard stars > (state.stars[id] ?? 0) else { return }
+        if updateStars(stars, for: id) { persist() }
+    }
+
+    @discardableResult
+    private func updateStars(_ stars: Int, for id: String) -> Bool {
+        guard stars > (state.stars[id] ?? 0) else { return false }
         state.stars[id] = min(3, stars)
-        persist()
+        return true
     }
 
     /// Days in a row ending today (or yesterday, when today's is still open).

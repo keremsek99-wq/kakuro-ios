@@ -125,6 +125,11 @@ jobs:
           shot 22-intro-tr 6 -seedState empty -screen level -level 1 -AppleLanguages "(tr)" -AppleLocale tr_TR
           shot 23-third-move-tr 6 -seedState empty -screen level -level 1 -demoLesson YES -AppleLanguages "(tr)" -AppleLocale tr_TR
           shot 24-hint-preview-tr 6 -seedState empty -screen level -level 5 -demoLesson YES -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 26-otto-tr 7 -seedState empty -screen level -level 1 -demoLesson YES -demoFollowup YES -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 27-first-upgrade-tr 7 -seedState empty -screen level -level 1 -demoFinish YES -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 28-workshop-tr 8 -seedState sample -screen workshop -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 29-order-tr 8 -seedState sample -screen daily -demoOrder YES -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 30-street-tr 7 -seedState sample -screen home -AppleLanguages "(tr)" -AppleLocale tr_TR
           # The smallest supported screen: does the keypad still fit under the board?
           SE=$(xcrun simctl list devices available | grep -m1 -E "iPhone SE|iPhone 16e" | grep -oE "[0-9A-F-]{36}" || true)
           if [ -n "$SE" ]; then

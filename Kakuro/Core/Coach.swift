@@ -60,6 +60,76 @@ enum Coach {
         }
     }
 
+    /// Choose an explainable move from visible sums and ink only. Propagation is a
+    /// consistency check, never a source of answers. If ink contradicts the clues,
+    /// stay silent rather than pointing at somebody's mistake in paper mode.
+    static func guide(on board: Board, preferred: Int? = nil) -> Step? {
+        let puzzle = board.puzzle
+        let open = puzzle.whiteCells.filter { board.values[$0] == 0 && board.isEditable($0) }
+        guard !open.isEmpty,
+              !Board.candidates(puzzle: puzzle, values: board.values).isEmpty else { return nil }
+
+        let blanks = puzzle.runs.map { run in run.cells.filter { board.values[$0] == 0 }.count }
+        let options = puzzle.runs.map { run in
+            Set(board.combos(for: run).joined()).subtracting(run.cells.map { board.values[$0] })
+        }
+        func rank(_ cell: Int) -> (Int, Int, Int) {
+            let a = puzzle.acrossRun[cell], d = puzzle.downRun[cell]
+            return (cell == preferred ? 0 : 1, min(blanks[a], blanks[d]), options[a].count + options[d].count)
+        }
+        func choices(_ cell: Int) -> Set<Int> {
+            options[puzzle.acrossRun[cell]].intersection(options[puzzle.downRun[cell]])
+        }
+        let singles = open.filter { choices($0).count == 1 }
+        if let cell = singles.min(by: { rank($0) < rank($1) }) {
+            let a = puzzle.acrossRun[cell], d = puzzle.downRun[cell]
+            if let index = [a, d].first(where: { blanks[$0] == 1 }) {
+                let run = puzzle.runs[index]
+                let terms = run.cells.count <= 4
+                    ? run.cells.map { $0 == cell ? "?" : String(board.values[$0]) }.joined(separator: " + ")
+                    : "\(run.sum - board.remaining(run)) + ?"
+                let question = run.across
+                    ? String(localized: "Across, \(terms) = \(run.sum). Which digit is missing?")
+                    : String(localized: "Down, \(terms) = \(run.sum). Which digit is missing?")
+                return Step(cell: cell, message: question)
+            }
+            let row = options[a].sorted().map(String.init).joined(separator: ",")
+            let column = options[d].sorted().map(String.init).joined(separator: ",")
+            return Step(cell: cell, message: String(localized: "Across (\(row)), down (\(column)). Which digit fits both?"))
+        }
+
+        // At the next difficulty, try each side of a two-way choice. Give the
+        // player the missing partner to look for, without revealing the answer.
+        let pairs = open.filter { choices($0).count == 2 }.sorted { rank($0) < rank($1) }
+        for cell in pairs {
+            for run in puzzle.runs(through: cell) {
+                let neighbours = run.cells.filter { $0 != cell && board.values[$0] == 0 }
+                let keys = neighbours.map { choices($0) }
+                for candidate in choices(cell).sorted() {
+                    if let needed = missingPartner(for: candidate, in: run, on: board, keys: keys) {
+                        let message = String(localized: "For \(run.sum), \(candidate) needs \(needed). Where could it go?")
+                        return Step(cell: cell, message: message)
+                    }
+                }
+            }
+        }
+        return nil
+    }
+
+    /// A partner is necessary if every combination containing this candidate also
+    /// contains that partner, and none of the remaining plates can accept it.
+    private static func missingPartner(for digit: Int, in run: Run, on board: Board, keys: [Set<Int>]) -> Int? {
+        let alternatives = board.combos(for: run).filter { $0.contains(digit) }
+        guard let first = alternatives.first else { return nil }
+        let fixed = Set(run.cells.map { board.values[$0] })
+        for needed in first where needed != digit && !fixed.contains(needed) {
+            if alternatives.allSatisfy({ $0.contains(needed) }), !keys.contains(where: { $0.contains(needed) }) {
+                return needed
+            }
+        }
+        return nil
+    }
+
     /// Explain contradictions that follow from the written digits alone.
     static func conflict(at cell: Int, on board: Board) -> String? {
         guard board.isEditable(cell), board.values[cell] != 0 else { return nil }
@@ -125,12 +195,7 @@ enum Coach {
                 if preview { return String(localized: "Another plate in \(total) needs \(other). What remains?") }
                 return String(localized: "Another plate in \(total) needs \(other). That leaves \(digit) here.")
             }
-            let alternatives = board.combos(for: run).filter { $0.contains(other) }
-            guard let first = alternatives.first else { continue }
-            let fixed = Set(run.cells.map { board.values[$0] })
-            for needed in first where needed != other && !fixed.contains(needed) {
-                guard alternatives.allSatisfy({ $0.contains(needed) }),
-                      !keys.contains(where: { $0.contains(needed) }) else { continue }
+            if let needed = missingPartner(for: other, in: run, on: board, keys: keys) {
                 if preview { return String(localized: "For \(total), \(other) needs \(needed). No other plate can take it.") }
                 return String(localized: "For \(total), \(other) needs \(needed). No other plate can take it. That leaves \(digit).")
             }
