@@ -113,10 +113,17 @@ KEYWORDS = "cross sums,number puzzle,sudoku,math,logic,brain,daily puzzle,cozy,o
 PROMO = "A new daily special every day. Feed the guests, keep your streak."
 SUBTITLE = "Cozy number puzzles"
 COPYRIGHT = "2026 Kerem Şekerci"
-NOTES = ("No sign-in needed. Ads between puzzles can appear from the end of Lunch 6. "
-         "On the home screen, Remove ads disables these ads permanently. Optional hint videos remain available. "
-         "Tap the hint count on the home screen for consumable packs of 20 or 60 hints. "
-         "Settings > Restore ad removal restores the non-consumable Remove ads purchase.")
+NOTES = """1. Purpose and audience: Otto's Counter is a single-player Kakuro (cross-sum) number puzzle for adults and teens who like logic puzzles. It offers calm, offline-friendly logic practice: 600 ladder puzzles and one daily puzzle, each with exactly one solution reachable by logic.
+
+2. Using the app: no account or login. Launch the app and tap Open the counter. The first lunch teaches the rules step by step. Tap a plate, then a digit. Hint explains the next logical move before placing it. The daily special is on the home screen. All features work without sample files.
+
+3. External services: Google AdMob (ads) with Google User Messaging Platform (consent), Apple StoreKit (In-App Purchase), Apple Game Center (optional leaderboards), iOS local notifications (optional daily reminder, scheduled on the device). We run no servers and no analytics service.
+
+4. Regions: the game works the same in every available region. The ad consent form appears only where the law requires it (for example EEA and UK). Prices are shown in the local currency by the App Store.
+
+5. Regulated industry or third-party material: not applicable. All art, puzzles and text are our own.
+
+6. In-App Purchase: Remove Ads (non-consumable) turns off ads between puzzles; optional rewarded videos for hints stay available. Hints 20 and Hints 60 (consumable) add hints. Remove ads is on the home screen; hint packs open by tapping the hint count on the home screen. Settings > Restore ad removal restores Remove Ads. Interstitial ads can appear from the end of Lunch 6."""
 BOOL_KEYS = {"advertising", "gambling", "healthOrWellnessTopics", "lootBox", "messagingAndChat", "parentalControls",
              "ageAssurance", "unrestrictedWebAccess", "userGeneratedContent", "seventeenPlus",
              "datingAndRelationships", "sharedLocation", "socialMedia", "socialMediaAgeRestricted"}
