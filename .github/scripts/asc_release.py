@@ -236,6 +236,8 @@ def update(app):
         print(f"opened version {target}")
     whats_new = open("store/whats-new.txt").read().strip()
     for loc in call("GET", f'/v1/appStoreVersions/{mine["id"]}/appStoreVersionLocalizations', params={"limit": 50})["data"]:
+        if loc["attributes"].get("whatsNew"):
+            continue  # Already written for this language. Never replace it with English.
         call("PATCH", f'/v1/appStoreVersionLocalizations/{loc["id"]}', json={"data": {"type": "appStoreVersionLocalizations",
              "id": loc["id"], "attributes": {"whatsNew": whats_new}}})
     call("PATCH", f'/v1/appStoreVersions/{mine["id"]}/relationships/build', json={"data": {"type": "builds", "id": builds[0]["id"]}})
