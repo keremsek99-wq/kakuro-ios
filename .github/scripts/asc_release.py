@@ -104,6 +104,7 @@ WHY YOU'LL STAY FOR SECONDS
 • A new daily special every day, with a streak and a Game Center leaderboard
 • Stuck? Otto explains why a digit has to go where it goes, instead of just filling it in
 • Notes, undo, and a hold-to-note shortcut that pencils in every digit that still fits
+• Earn stars and watch your counter get prettier
 • Twelve regulars join the counter as you play, each with their own take on lunch
 • Gentle haptics, optional sounds and VoiceOver support
 
