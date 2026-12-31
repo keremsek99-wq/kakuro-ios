@@ -1,11 +1,13 @@
 import SwiftUI
 import Combine
+import StoreKit
 
 struct GameView: View {
     @EnvironmentObject private var progress: ProgressStore
     @EnvironmentObject private var store: Store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.requestReview) private var requestReview
 
     @State private var mode: GameMode
     @State private var board: Board
@@ -727,6 +729,20 @@ struct GameView: View {
         }
     }
 
+    /// Waits for the stars to land, then asks only if the player is still on the solved card.
+    private func askForReview() {
+        guard !Ads.screenshotMode, !Ads.runningTests,
+              ReviewPrompt().isDue(solved: progress.state.solvedCount) else { return }
+        Task { @MainActor in
+            let original = attemptID
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            guard solved, attemptID == original, !openingNext, Ads.shared.gameOnScreen,
+                  scenePhase == .active, !showNoAds, !showWorkshop else { return }
+            ReviewPrompt().markShown()
+            requestReview()
+        }
+    }
+
     private func askForReminder() {
         Task { @MainActor in
             guard await Reminders.requestPermission() else {
@@ -883,6 +899,7 @@ struct GameView: View {
         starsShown = 0
         withAnimation(.easeOut(duration: 0.25)) { solved = true }
         revealStars()
+        askForReview()
     }
 
     private func retry() {

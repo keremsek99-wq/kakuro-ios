@@ -128,6 +128,10 @@ enum Track {
                                                    "board": daily ? "daily" : "ladder"])
     }
 
+    static func reviewPromptShown() {
+        Analytics.signal("review_prompt_shown")
+    }
+
     static func rewarded(_ result: String) {
         Analytics.signal("Ad.rewarded", ["result": result])
     }

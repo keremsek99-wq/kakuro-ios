@@ -8,6 +8,7 @@ struct KakuroApp: App {
 
     init() {
         Analytics.start()
+        ReviewPrompt().recordLaunch()
     }
 
     var body: some Scene {
