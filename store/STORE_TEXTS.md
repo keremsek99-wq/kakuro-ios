@@ -33,7 +33,7 @@ Oynaması ücretsiz. Tek seferlik satın alma, bulmacalar arasındaki reklamlar�
 
 **Subtitle:** Kreuzsummen Zahlenrätsel
 
-**Keywords:** sudoku,logik,mathe,rechnen,summen,rätsel,denkspiel,knobeln,gehirn,täglich,otter,ruhig,ziffern,offline
+**Keywords:** sudoku,logik,mathe,rechnen,summen,rätsel,denkspiel,knobeln,gehirn,täglich,otter,ziffern,offline
 
 **Promotional text:** Jeden Tag ein neues Tagesgericht. Mach die Gäste satt und halte deine Serie.
 
