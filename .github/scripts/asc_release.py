@@ -110,9 +110,9 @@ WHY YOU'LL STAY FOR SECONDS
 
 PLAY YOUR WAY
 Free to play. A one-time purchase removes ads between puzzles. Optional videos for extra hints stay available. You can also buy packs of 20 or 60 hints."""
-KEYWORDS = "cross sums,number puzzle,sudoku,math,logic,brain,daily puzzle,cozy,otter,sums,calm,numbers"
+KEYWORDS = "sudoku,math,logic,brain,daily,cozy,otter,calm,crossword,addition,grid,teaser,offline,relaxing,digits"
 PROMO = "A new daily special every day. Feed the guests, keep your streak."
-SUBTITLE = "Cozy number puzzles"
+SUBTITLE = "Cross Sums Number Puzzles"
 COPYRIGHT = "2026 Kerem Şekerci"
 NOTES = """1. Purpose and audience: Otto's Counter is a single-player Kakuro (cross-sum) number puzzle for adults and teens who like logic puzzles. It offers calm, offline-friendly logic practice: 600 ladder puzzles and one daily puzzle, each with exactly one solution reachable by logic.
 

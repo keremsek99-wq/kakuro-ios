@@ -4,8 +4,8 @@ import os, sys
 LIMITS = {"name": 30, "subtitle": 30, "keywords": 100, "promo": 170, "description": 4000}
 
 TEXTS = {
-"tr": dict(name="Otto's Counter: Kakuro Bulmaca", subtitle="Rahatlatıcı sayı oyunu",
-keywords="sudoku,mantık,zeka,matematik,toplama,rakam,günlük,beyin,sakin,işlem,çapraz,toplam,su samuru,kafa",
+"tr": dict(name="Kakuro: Otto's Counter", subtitle="Çapraz Toplam Sayı Bulmacası",
+keywords="sudoku,mantık,zeka,matematik,toplama,rakam,günlük,beyin,sakin,işlem,bulmaca,su samuru,kafa,oyun",
 promo="Her gün yeni bir günün menüsü. Misafirleri doyur, serini koru.",
 description="""Otto, Liman Sokağı'nda küçücük bir öğle yemeği tezgâhı işletiyor. Misafirleri de sayılar konusunda çok titiz.
 
@@ -24,8 +24,8 @@ NEDEN BİR TABAK DAHA İSTEYECEKSİN
 KEYFİNE GÖRE OYNA
 Oynaması ücretsiz. Tek seferlik satın alma, bulmacalar arasındaki reklamları kaldırır. Ek ipucu için izlenen isteğe bağlı videolar kalır. İstersen 20'lik veya 60'lık ipucu paketi de alabilirsin."""),
 
-"de-DE": dict(name="Otto's Counter: Kakuro Rätsel", subtitle="Gemütliche Zahlenrätsel",
-keywords="sudoku,logik,mathe,rechnen,summen,kreuzsummen,denkspiel,knobeln,gehirn,täglich,otter,ruhig,ziffern",
+"de-DE": dict(name="Kakuro: Otto's Counter", subtitle="Kreuzsummen Zahlenrätsel",
+keywords="sudoku,logik,mathe,rechnen,summen,rätsel,denkspiel,knobeln,gehirn,täglich,otter,ziffern,offline",
 promo="Jeden Tag ein neues Tagesgericht. Mach die Gäste satt und halte deine Serie.",
 description="""Otto führt eine winzige Mittagstheke in der Hafenstraße, und seine Gäste nehmen es mit Zahlen sehr genau.
 
@@ -44,8 +44,8 @@ WARUM DU NACHSCHLAG WILLST
 SPIEL, WIE DU MAGST
 Kostenlos spielbar. Ein einmaliger Kauf entfernt die Werbung zwischen den Rätseln. Freiwillige Videos für zusätzliche Tipps bleiben verfügbar. Außerdem gibt es Pakete mit 20 oder 60 Tipps."""),
 
-"fr-FR": dict(name="Otto's Counter: Kakuro", subtitle="Jeu de chiffres tout doux",
-keywords="sudoku,logique,maths,calcul,sommes,croisées,puzzle,casse-tête,cerveau,quotidien,loutre,calme,nombres",
+"fr-FR": dict(name="Kakuro: Otto's Counter", subtitle="Sommes croisées et chiffres",
+keywords="sudoku,logique,maths,calcul,addition,puzzle,casse-tête,cerveau,quotidien,loutre,nombres,jeu,grille",
 promo="Un nouveau plat du jour chaque jour. Régalez les clients et gardez votre série.",
 description="""Otto tient un tout petit comptoir rue du Port, et ses clients sont très pointilleux sur les chiffres.
 
@@ -64,8 +64,8 @@ POURQUOI VOUS EN REPRENDREZ
 JOUEZ À VOTRE FAÇON
 Jeu gratuit. Un achat unique supprime les pubs entre les grilles. Les vidéos facultatives pour obtenir des indices restent disponibles. Vous pouvez aussi acheter des packs de 20 ou 60 indices."""),
 
-"es-ES": dict(name="Otto's Counter: Kakuro", subtitle="Puzles de números con calma",
-keywords="sudoku,lógica,mates,sumas,cruzadas,cálculo,mente,cerebro,diario,rompecabezas,nutria,relax,pasatiempo",
+"es-ES": dict(name="Kakuro: Otto's Counter", subtitle="Sumas cruzadas con números",
+keywords="sudoku,lógica,mates,cálculo,mente,cerebro,diario,puzle,rompecabezas,nutria,relax,pasatiempo,dígitos",
 promo="Un nuevo plato del día cada día. Da de comer a los clientes y mantén tu racha.",
 description="""Otto lleva un pequeño mostrador de comidas en la calle del Puerto, y sus clientes son muy exigentes con los números.
 
@@ -84,8 +84,8 @@ POR QUÉ QUERRÁS REPETIR
 JUEGA A TU MANERA
 Jugar es gratis. Una compra única quita los anuncios entre puzles. Los vídeos opcionales para conseguir pistas siguen disponibles. También puedes comprar paquetes de 20 o 60 pistas."""),
 
-"ja": dict(name="Otto's Counter: カックロ", subtitle="足し算でとく、ほっこり数字パズル",
-keywords="ナンプレ,加算クロス,足し算クロス,脳トレ,計算,論理,ロジック,頭の体操,暇つぶし,毎日,カワウソ,癒し,かわいい,算数,クロスワード,無料,ひとり,ゲーム",
+"ja": dict(name="カックロ: Otto's Counter", subtitle="足し算クロスの数字パズル",
+keywords="ナンプレ,加算,脳トレ,計算,論理,ロジック,頭の体操,暇つぶし,毎日,カワウソ,癒し,かわいい,算数,ひとり,ゲーム,オフライン,大人",
 promo="「本日のおすすめ」は毎日更新。お客さんをまんぷくにして、連続記録をのばそう。",
 description="""港通りで小さなランチのお店をひらくカワウソのオットー。お客さんはみんな、数字にとてもこだわります。
 
@@ -104,8 +104,8 @@ Otto's Counterは、足し算パズル「カックロ」をほっこり楽しめ
 あそび方は自由
 無料で遊べます。一度の購入で、パズルの合間の広告を消せます。ヒントがもらえる動画広告は、見たいときだけ引き続き利用できます。ヒント20個・60個のパックもあります。"""),
 
-"ko": dict(name="Otto's Counter: 가쿠로", subtitle="포근한 숫자 퍼즐",
-keywords="카쿠로,스도쿠,덧셈,논리,두뇌,수학,로직,계산,크로스,합,매일,수달,힐링,귀여운,혼자,게임,무료,머리,트레이닝,집중력,킬링타임",
+"ko": dict(name="가쿠로: Otto's Counter", subtitle="숫자 합 크로스 퍼즐",
+keywords="카쿠로,스도쿠,덧셈,논리,두뇌,수학,로직,계산,매일,수달,힐링,귀여운,혼자,게임,머리,집중력,킬링타임,오프라인",
 promo="매일 새로운 오늘의 메뉴. 손님을 배불리 먹이고 연속 기록을 이어 가세요.",
 description="""수달 오토는 항구 거리에서 작은 점심 가게를 합니다. 손님들은 숫자에 아주 까다롭죠.
 
