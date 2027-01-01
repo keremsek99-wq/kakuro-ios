@@ -2,11 +2,11 @@
 
 ## tr
 
-**Name:** Otto's Counter: Kakuro Bulmaca
+**Name:** Kakuro: Otto's Counter
 
-**Subtitle:** Rahatlatıcı sayı oyunu
+**Subtitle:** Çapraz Toplam Sayı Bulmacası
 
-**Keywords:** sudoku,mantık,zeka,matematik,toplama,rakam,günlük,beyin,sakin,işlem,çapraz,toplam,su samuru,kafa
+**Keywords:** sudoku,mantık,zeka,matematik,toplama,rakam,günlük,beyin,sakin,işlem,bulmaca,su samuru,kafa,oyun
 
 **Promotional text:** Her gün yeni bir günün menüsü. Misafirleri doyur, serini koru.
 
@@ -29,11 +29,11 @@ Oynaması ücretsiz. Tek seferlik satın alma, bulmacalar arasındaki reklamlar�
 
 ## de-DE
 
-**Name:** Otto's Counter: Kakuro Rätsel
+**Name:** Kakuro: Otto's Counter
 
-**Subtitle:** Gemütliche Zahlenrätsel
+**Subtitle:** Kreuzsummen Zahlenrätsel
 
-**Keywords:** sudoku,logik,mathe,rechnen,summen,kreuzsummen,denkspiel,knobeln,gehirn,täglich,otter,ruhig,ziffern
+**Keywords:** sudoku,logik,mathe,rechnen,summen,rätsel,denkspiel,knobeln,gehirn,täglich,otter,ruhig,ziffern,offline
 
 **Promotional text:** Jeden Tag ein neues Tagesgericht. Mach die Gäste satt und halte deine Serie.
 
@@ -56,11 +56,11 @@ Kostenlos spielbar. Ein einmaliger Kauf entfernt die Werbung zwischen den Rätse
 
 ## fr-FR
 
-**Name:** Otto's Counter: Kakuro
+**Name:** Kakuro: Otto's Counter
 
-**Subtitle:** Jeu de chiffres tout doux
+**Subtitle:** Sommes croisées et chiffres
 
-**Keywords:** sudoku,logique,maths,calcul,sommes,croisées,puzzle,casse-tête,cerveau,quotidien,loutre,calme,nombres
+**Keywords:** sudoku,logique,maths,calcul,addition,puzzle,casse-tête,cerveau,quotidien,loutre,nombres,jeu,grille
 
 **Promotional text:** Un nouveau plat du jour chaque jour. Régalez les clients et gardez votre série.
 
@@ -83,11 +83,11 @@ Jeu gratuit. Un achat unique supprime les pubs entre les grilles. Les vidéos fa
 
 ## es-ES
 
-**Name:** Otto's Counter: Kakuro
+**Name:** Kakuro: Otto's Counter
 
-**Subtitle:** Puzles de números con calma
+**Subtitle:** Sumas cruzadas con números
 
-**Keywords:** sudoku,lógica,mates,sumas,cruzadas,cálculo,mente,cerebro,diario,rompecabezas,nutria,relax,pasatiempo
+**Keywords:** sudoku,lógica,mates,cálculo,mente,cerebro,diario,puzle,rompecabezas,nutria,relax,pasatiempo,dígitos
 
 **Promotional text:** Un nuevo plato del día cada día. Da de comer a los clientes y mantén tu racha.
 
@@ -110,11 +110,11 @@ Jugar es gratis. Una compra única quita los anuncios entre puzles. Los vídeos 
 
 ## ja
 
-**Name:** Otto's Counter: カックロ
+**Name:** カックロ: Otto's Counter
 
-**Subtitle:** 足し算でとく、ほっこり数字パズル
+**Subtitle:** 足し算クロスの数字パズル
 
-**Keywords:** ナンプレ,加算クロス,足し算クロス,脳トレ,計算,論理,ロジック,頭の体操,暇つぶし,毎日,カワウソ,癒し,かわいい,算数,クロスワード,無料,ひとり,ゲーム
+**Keywords:** ナンプレ,加算,脳トレ,計算,論理,ロジック,頭の体操,暇つぶし,毎日,カワウソ,癒し,かわいい,算数,ひとり,ゲーム,オフライン,大人
 
 **Promotional text:** 「本日のおすすめ」は毎日更新。お客さんをまんぷくにして、連続記録をのばそう。
 
@@ -137,11 +137,11 @@ Otto's Counterは、足し算パズル「カックロ」をほっこり楽しめ
 
 ## ko
 
-**Name:** Otto's Counter: 가쿠로
+**Name:** 가쿠로: Otto's Counter
 
-**Subtitle:** 포근한 숫자 퍼즐
+**Subtitle:** 숫자 합 크로스 퍼즐
 
-**Keywords:** 카쿠로,스도쿠,덧셈,논리,두뇌,수학,로직,계산,크로스,합,매일,수달,힐링,귀여운,혼자,게임,무료,머리,트레이닝,집중력,킬링타임
+**Keywords:** 카쿠로,스도쿠,덧셈,논리,두뇌,수학,로직,계산,매일,수달,힐링,귀여운,혼자,게임,머리,집중력,킬링타임,오프라인
 
 **Promotional text:** 매일 새로운 오늘의 메뉴. 손님을 배불리 먹이고 연속 기록을 이어 가세요.
 
